@@ -24,3 +24,9 @@ Vil du gjenskape et design, limer du inn innholdet i tekstfilen, eller hele SVG-
 | `index.html` | Selve siden. Laster p5.js 1.11.1, `style.css` og `sketch.js` |
 | `sketch.js` | Pendelen, designene, broderisjekken og nedlastingene |
 | `style.css` | Utseendet |
+
+## Lisens
+
+- **Kildekode:** GNU General Public License v3.0 – se [LICENSE](LICENSE).
+- **Tegninger:** Alle design du lager med verktøyet, er frie til privat og kommersiell bruk.
+- **p5.js** hentes fra cdnjs og har sin egen lisens (LGPL-2.1).
