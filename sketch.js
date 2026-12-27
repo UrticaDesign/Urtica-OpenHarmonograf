@@ -3,7 +3,7 @@
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
 // ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
-const VERSJON = 'v1.0.1';
+const VERSJON = 'v1.0.2';
 
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
@@ -847,7 +847,9 @@ async function saveFile(name, data, mime) {
     }
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([data], { type: mime }));
+  // Med sin egen filtype blir PDF og tekst åpnet i stedet for lagret i noen
+  // nettlesere, særlig Safari på iPhone og iPad. Navnet gir riktig filtype.
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
   a.download = name;
   document.body.appendChild(a);
   a.click();

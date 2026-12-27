@@ -2,6 +2,10 @@
 
 Kort, norsk oversikt over hva som er nytt i hver versjon av Urtica OpenHarmonograf. Versjonsnummeret står under overskriften i appen.
 
+## v1.0.2 (desember 2026)
+
+- Rettet: PDF-en med innstillinger og de andre filene skal lagres med en gang, i stedet for å bli åpnet i nettleseren.
+
 ## v1.0.1 (desember 2026)
 
 - Rettet: på iPhone og iPad kunne en nedlasting, for eksempel PDF-en med innstillinger, bli borte før Safari rakk å lagre den.
