@@ -3,7 +3,7 @@
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
 // ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
-const VERSJON = 'v1.0.3';
+const VERSJON = 'v1.0.4';
 
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
@@ -485,8 +485,8 @@ function help(parent, text) {
   parent.appendChild(p);
 }
 
-const SAVE_HELP = 'SVG: tegningen i mm til plotter og broderi. Txt: alle innstillinger og historien. PNG: bilde i 300 dpi. ' +
-  'Del design: kopierer en lenke som åpner samme tegning hos mottakeren. Designet og din egen historie ligger i selve lenken; ingenting lagres på nett.';
+const SAVE_HELP = 'SVG: tegningen i mm til plotter og broderi. PNG: bilde i 300 dpi. ' +
+  'Del design: kopierer en lenke som åpner samme tegning hos mottakeren. Designet og din egen historie ligger i selve lenken; ingenting lagres på nett. Txt: alle innstillinger og historien.';
 
 let groups = [];
 function syncButtons() {
@@ -1270,10 +1270,10 @@ function pathD(p, mode, r = v => v.toFixed(3)) {
 function saveButtons(row, msgOf) {
   const items = [
     ['Last ned SVG', 'main', b => download(b, msgOf(), 'svg')],
-    ['Last ned innstillinger (.txt)', '', b => download(b, msgOf(), 'txt')],
     ['Last ned PNG (300 dpi)', '', b => downloadPng(b, msgOf())],
     ['Last ned PDF (design + innstillinger)', '', b => download(b, msgOf(), 'pdf')],
     ['Del design (kopier lenke)', '', () => shareDesign(msgOf())],
+    ['Last ned innstillinger (.txt)', '', b => download(b, msgOf(), 'txt')],
   ];
   for (const [text, cls, fn] of items) {
     const b = document.createElement('button');
