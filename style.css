@@ -47,3 +47,4 @@ textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .fbox h2{border:0;padding:0;margin:0 0 8px;font-size:15px;overflow-wrap:anywhere}
 .fbox p{font-size:14px;margin:0 0 12px}
 .fbox img{display:block;width:100%;height:auto;border:1px solid var(--line);margin-bottom:12px;background:#fff}
+.link{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink)}

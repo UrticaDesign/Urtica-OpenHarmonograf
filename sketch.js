@@ -52,14 +52,20 @@ const SLIDERS = [
 ];
 
 const STORE = 'harmonograf-innstillinger';
-// Godtar bare kjente nøkler med riktig type, og holder tall innenfor sliderne.
+// De tilfeldige designene går litt utenfor sliderne på disse. Innlesingen må
+// godta det, ellers blir tegningen en annen når den åpnes igjen.
+const LIMITS = { turns: [3, 600], spin: [-0.3, 0.3], ay: [8, 100] };
+// Godtar bare kjente nøkler med riktig type, og holder tall innenfor grensene.
 function sanitize(v, base) {
   if (!v || typeof v !== 'object') return null;
   const out = { ...base };
   for (const k in DEFAULTS) if (typeof v[k] === typeof DEFAULTS[k] && (typeof v[k] !== 'number' || isFinite(v[k]))) out[k] = v[k];
   if (!('grow' in v)) out.grow = 0; // eldre innstillinger startet ytterst
   if (!('stitchOn' in v) && typeof v.stitch === 'number') { out.stitchOn = v.stitch > 0; if (!(v.stitch > 0)) out.stitch = DEFAULTS.stitch; }
-  for (const d of SLIDERS) out[d.k] = Math.min(d.max, Math.max(d.min, out[d.k]));
+  for (const d of SLIDERS) {
+    const [lo, hi] = LIMITS[d.k] || [d.min, d.max];
+    out[d.k] = Math.min(hi, Math.max(lo, out[d.k]));
+  }
   if (!NODES.some(n => n.v === out.nodes)) out.nodes = DEFAULTS.nodes;
   return FORMATS.some(f => f.id === out.format) ? out : null;
 }
@@ -83,8 +89,114 @@ function loadState() {
   return { ...DEFAULTS };
 }
 
-// Finner innstillingene i innlimt tekst: ren JSON, hele .txt-fila eller SVG-en.
+// ---------- Delingslenke ----------
+// Hele designet ligger i lenken, etter #, så nettleseren sender det aldri til
+// serveren. Verdiene står i fast rekkefølge: nye innstillinger legges til på
+// slutten, og ingen flyttes eller fjernes, ellers slutter gamle lenker å virke.
+const SHARE_URL = 'https://urticadesign.github.io/Urtica-OpenHarmonograf/';
+const LINK_KEYS = ['format', 'landscape', 'showMargin', 'lockEnds', 'reverse', 'stitch', 'stitchOn', 'nodes', 'margin', 'stroke',
+  'fx', 'tx', 'px', 'ax', 'dx', 'fy', 'ty', 'py', 'ay', 'dy', 'spin', 'rot0', 'story', 'grow', 'gap', 'checkOn', 'turns', 'res'];
+
+// På en egen nettside peker lenken dit. I Claude, p5-editoren, en innebygd
+// ramme eller en fil på maskinen kan ikke andre åpne adressen, så da brukes SHARE_URL.
+function shareBase() {
+  let framed = true;
+  try { framed = window.top !== window; } catch (e) {}
+  const own = !framed && location.protocol === 'https:';
+  return own ? location.origin + location.pathname : SHARE_URL;
+}
+
+function designLink() {
+  const bytes = new TextEncoder().encode(JSON.stringify(LINK_KEYS.map(k => S[k])));
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return shareBase() + '#d1=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Leser designet i en lenke. null betyr ingen eller ødelagt lenke.
+function parseLink(text) {
+  const m = String(text).match(/#d1=([\w-]+)/);
+  if (!m) return null;
+  try {
+    const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    const a = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    if (!Array.isArray(a)) return null;
+    const v = {};
+    a.forEach((x, i) => { if (LINK_KEYS[i]) v[LINK_KEYS[i]] = x; });
+    if (typeof v.story === 'string') v.story = v.story.replace(/[{}]/g, '');
+    return sanitize(v, DEFAULTS);
+  } catch (e) { return null; }
+}
+
+// Åpner designet i adressen. Har mottakeren allerede et design i denne fanen,
+// spørres det først, og «Forrige» henter det tilbake etterpå.
+async function openLink(hasOwn) {
+  if (!location.hash.startsWith('#d1=')) return;
+  const v = parseLink(location.hash);
+  // Fjernes fra adressen, så en omlasting ikke overskriver senere endringer.
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const msg = document.getElementById('topmsg');
+  if (!v) { msg.textContent = 'Lenken er ufullstendig eller ødelagt, så designet kunne ikke åpnes. Be om å få den tilsendt på nytt.'; return; }
+  if (LINK_KEYS.every(k => v[k] === S[k])) return;
+  if (hasOwn && !await askOpen()) { msg.textContent = 'Du beholdt ditt eget design.'; return; }
+  applyDesign(v, hasOwn);
+  msg.textContent = 'Det delte designet er åpnet.' + (hasOwn ? ' Trykk «Forrige» for å få tilbake ditt eget.' : '');
+}
+
+function askOpen() {
+  return new Promise(resolve => {
+    document.getElementById('asklink')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'asklink';
+    ov.className = 'fallback';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'asklink-h');
+    const box = document.createElement('div');
+    box.className = 'fbox';
+    const h = document.createElement('h2');
+    h.id = 'asklink-h';
+    h.textContent = 'Åpne det delte designet?';
+    const p = document.createElement('p');
+    p.textContent = 'Det erstatter designet du holder på med. Du kan hente ditt eget tilbake med «Forrige».';
+    const row = document.createElement('div');
+    row.className = 'seg';
+    const done = ok => { ov.remove(); resolve(ok); };
+    for (const [text, cls, ok] of [['Åpne delt design', 'main', true], ['Behold mitt', '', false]]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      if (cls) b.className = cls;
+      b.onclick = () => done(ok);
+      row.appendChild(b);
+    }
+    box.append(h, p, row);
+    ov.appendChild(box);
+    ov.onkeydown = e => { if (e.key === 'Escape') done(false); };
+    document.body.appendChild(ov);
+    row.firstChild.focus();
+  });
+}
+
+async function shareDesign(msg) {
+  const link = designLink();
+  const field = document.createElement('input');
+  field.type = 'text';
+  field.readOnly = true;
+  field.className = 'link';
+  field.value = link;
+  field.setAttribute('aria-label', 'Lenke til designet');
+  field.onfocus = () => field.select();
+  let text = 'Lenken er kopiert. Den som åpner den, får akkurat denne tegningen.';
+  try { await navigator.clipboard.writeText(link); }
+  catch (e) { text = 'Marker lenken under og kopier den.'; }
+  msg.replaceChildren(text, field);
+}
+
+// Finner innstillingene i innlimt tekst: delingslenke, ren JSON, hele .txt-fila eller SVG-en.
 function parseSettings(text) {
+  const linked = parseLink(text);
+  if (linked) return linked;
   const found = String(text).replace(/&quot;/g, '"').match(/\{[^{}]*\}/g);
   if (!found) return null;
   for (let i = found.length - 1; i >= 0; i--) {
@@ -106,6 +218,11 @@ function saveState() {
 
 let S = loadState();
 const past = [];
+let applyDesign = null; // settes i buildControls
+// Kontrollruten hører til PDF-en, ikke designet, og huskes for seg.
+const CHECK_STORE = 'harmonograf-kontrollrute';
+let checkSquare = true;
+try { checkSquare = localStorage.getItem(CHECK_STORE) !== 'av'; } catch (e) {}
 let pts = [];
 let endsOk = false;
 
@@ -243,6 +360,8 @@ function setup() {
   getDownloads();
   noLoop();
   update();
+  openLink(!startRandom);
+  window.addEventListener('hashchange', () => openLink(true));
 }
 
 function windowResized() { fit(); redraw(); }
@@ -354,6 +473,9 @@ function help(parent, text) {
   parent.appendChild(p);
 }
 
+const SAVE_HELP = 'SVG: tegningen i mm til plotter og broderi. Txt: alle innstillinger og historien. PNG: bilde i 300 dpi. ' +
+  'Del design: kopierer en lenke som åpner samme tegning hos mottakeren. Designet og din egen historie ligger i selve lenken; ingenting lagres på nett.';
+
 let groups = [];
 function syncButtons() {
   for (const row of groups) for (const b of row.children) {
@@ -390,8 +512,8 @@ function buildControls() {
     drow.appendChild(b);
     return b;
   };
-  const apply = (next) => {
-    past.push({ ...S });
+  const apply = applyDesign = (next, keep = true) => {
+    if (keep) past.push({ ...S });
     if (past.length > 50) past.shift();
     S = next;
     refresh();
@@ -444,7 +566,7 @@ function buildControls() {
   ta.id = 'settings-in';
   ta.rows = 4;
   ta.spellcheck = false;
-  ta.placeholder = 'Lim inn maskinlesbare innstillinger, hele .txt-fila eller SVG-en';
+  ta.placeholder = 'Lim inn en delingslenke, maskinlesbare innstillinger, hele .txt-fila eller SVG-en';
   ta.setAttribute('aria-label', 'Maskinlesbare innstillinger');
   inn.appendChild(ta);
   const irow = document.createElement('div');
@@ -478,7 +600,7 @@ function buildControls() {
     }
   });
   inn.append(irow);
-  help(inn, 'Bruk: henter et design fra tekst du har limt inn. Kopier: kopierer innstillingene for designet du ser på.');
+  help(inn, 'Bruk: henter et design fra en lenke eller tekst du har limt inn. Kopier: kopierer innstillingene for designet du ser på.');
   inn.append(imsg);
 
   const ark = sec('Ark');
@@ -562,11 +684,12 @@ function buildControls() {
   const trow = document.createElement('div');
   trow.className = 'seg';
   const tmsg = document.createElement('p');
+  tmsg.id = 'topmsg';
   tmsg.className = 'note';
   tmsg.setAttribute('aria-live', 'polite');
   saveButtons(trow, () => tmsg);
   top.append(trow);
-  help(top, 'SVG: tegningen i mm til plotter og broderi. Txt: alle innstillinger og historien. PNG: bilde i 300 dpi.');
+  help(top, SAVE_HELP);
   top.append(tmsg);
   root.prepend(top);
 
@@ -575,7 +698,13 @@ function buildControls() {
   row.className = 'seg';
   saveButtons(row, () => document.getElementById('savemsg'));
   act.appendChild(row);
-  help(act, 'SVG: tegningen i mm til plotter og broderi. Txt: alle innstillinger og historien. PNG: bilde i 300 dpi.');
+  help(act, SAVE_HELP);
+  groups.push(buttonGroup(act, [{ name: 'Kontrollrute i PDF av', v: false }, { name: 'Kontrollrute i PDF på', v: true }],
+    it => checkSquare === it.v, it => {
+      checkSquare = it.v;
+      try { localStorage.setItem(CHECK_STORE, it.v ? 'på' : 'av'); } catch (e) {}
+    }));
+  help(act, 'På: PDF-en får en egen side med en rute på 50 × 50 mm. Mål den med linjal for å sjekke at utskriften har riktig størrelse. Ruten kommer aldri med i selve tegningen, SVG-en eller PNG-en.');
   const msg = document.createElement('p');
   msg.id = 'savemsg';
   msg.className = 'note';
@@ -755,8 +884,8 @@ async function downloadPng(btn, msg = document.getElementById('savemsg')) {
 }
 
 // ---------- PDF ----------
-// Side 1: designet som vektor i riktig mm-format. Side 2 og videre (A4):
-// innstillingene, med historie og kilder. Skrevet direkte som PDF uten
+// Side 1: designet som vektor i riktig mm-format. Side 2, om den er på:
+// kontrollrute på 50 × 50 mm. Til slutt (A4): innstillingene, med historie og kilder. Skrevet direkte som PDF uten
 // eksterne biblioteker, så den virker overalt der siden virker.
 function pdfOps(d) {
   const tok = d.match(/[MLCQ]|-?[\d.]+(?:e-?\d+)?/g) || [];
@@ -812,6 +941,27 @@ function wrapLines(text, n) {
   return out;
 }
 
+// Kontrollside i samme format som tegningen, så skriveren skalerer begge
+// sidene likt om den tilpasser til arket.
+function checkPage(P) {
+  const k = 72 / 25.4, a = 50, fs = 9, lh = 11.5;
+  const x = (P.w - a) / 2, y = (P.h - a) / 2 + 12; // litt over midten, med teksten under
+  let s = `q\n${k.toFixed(6)} 0 0 ${k.toFixed(6)} 0 0 cm\n0 0 0 RG 0.2 w 0 J 0 j\n${x} ${y} ${a} ${a} re S\n`;
+  // Hakk for hver centimeter langs innsiden.
+  for (let i = 10; i < a; i += 10)
+    s += `${x + i} ${y} m ${x + i} ${y + 2} l S\n${x} ${y + i} m ${x + 2} ${y + i} l S\n`;
+  s += 'Q\n';
+  const max = Math.floor((P.w - 20) * k / (fs * 0.6));
+  const lines = ['Kontrollrute 50 × 50 mm', '',
+    ...wrapLines('Mål ruten med linjal. Er sidene 50 mm, har tegningen på side 1 riktig størrelse.', max),
+    ...wrapLines('Stemmer det ikke, skriv ut på nytt i 100 % eller «faktisk størrelse», uten tilpasning til arket.', max)];
+  lines.forEach((l, i) => {
+    const w = l.length * fs * 0.6;
+    s += `BT /F1 ${fs} Tf ${((P.w * k - w) / 2).toFixed(2)} ${((y - 8) * k - i * lh).toFixed(2)} Td ${pdfStr(l)} Tj ET\n`;
+  });
+  return s;
+}
+
 function pdfBlob(txt) {
   const P = paper();
   const k = 72 / 25.4;
@@ -838,6 +988,7 @@ function pdfBlob(txt) {
     kids.push(add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${c} 0 R >>`));
   };
   page(draw, W, H);
+  if (checkSquare) page(checkPage(P), W, H);
   for (const t of textPages) page(t, AW, AH);
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
   objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
@@ -1046,13 +1197,14 @@ function pathD(p, mode, r = v => v.toFixed(3)) {
   return d;
 }
 
-// Fire separate nedlastinger: SVG, innstillinger (.txt), PNG og PDF.
+// Fire separate nedlastinger: SVG, innstillinger (.txt), PNG og PDF. Pluss delingslenke.
 function saveButtons(row, msgOf) {
   const items = [
     ['Last ned SVG', 'main', b => download(b, msgOf(), 'svg')],
     ['Last ned innstillinger (.txt)', '', b => download(b, msgOf(), 'txt')],
     ['Last ned PNG (300 dpi)', '', b => downloadPng(b, msgOf())],
     ['Last ned PDF (design + innstillinger)', '', b => download(b, msgOf(), 'pdf')],
+    ['Del design (kopier lenke)', '', () => shareDesign(msgOf())],
   ];
   for (const [text, cls, fn] of items) {
     const b = document.createElement('button');
