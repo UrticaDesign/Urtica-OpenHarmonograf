@@ -28,7 +28,7 @@ På iPad og iPhone er det enklest å bruke «Åpne i nettleseren». En nedlastet
 - **PDF** er tegningen i riktig størrelse, med innstillingene på egne sider.
 - **Innstillinger (.txt)** kan limes inn i feltet «Innstillinger» senere, så får du samme design tilbake.
 
-Skriver du ut PDF-en, velger du **100 %** eller «faktisk størrelse». Slå på kontrollruten under **Lagre**, og mål den med linjal. Den skal være **50 × 50 mm**.
+Skriver du ut PDF-en, velger du **100 %** eller «faktisk størrelse». Mål kontrollruten på den egne siden med linjal. Den skal være **50 × 50 mm**. Ruten kan slås av under **Lagre**.
 
 Vil du vise designet til noen, trykker du **Del design** og sender lenken. Designet ligger i selve lenken og lagres ikke noe sted.
 
@@ -52,7 +52,7 @@ Sjekken er bare veiledende. Stoff, tråd, stingtype og maskin spiller også inn,
 
 ## 6. Historien bak harmonografen
 
-En harmonograf er et apparat som tegner med pendler. De begynte å dukke opp på midten av 1800-tallet og var mest populære på 1890-tallet. Den skotske matematikeren Hugh Blackburn får ofte æren, men oppfinnelsen kan ikke knyttes sikkert til én person. Kilde: [Wikipedia](https://en.wikipedia.org/wiki/Harmonograph).
+En harmonograf er et apparat som tegner med pendler. De begynte å dukke opp på midten av 1800-tallet og var mest populære på 1890-tallet. Matematikeren Hugh Blackburn får ofte æren, men oppfinnelsen kan ikke knyttes sikkert til én person. Kilde: [Wikipedia](https://en.wikipedia.org/wiki/Harmonograph).
 
 ---
 
