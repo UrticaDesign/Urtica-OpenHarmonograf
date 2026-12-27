@@ -1,4 +1,4 @@
-// Harmonograf – én pendel, tynn svart strek på hvit bakgrunn.
+// Urtica OpenHarmonograf – én pendel, tynn svart strek på hvit bakgrunn.
 // Alle mål er i millimeter. Tegningen er én sammenhengende linje.
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
@@ -762,14 +762,14 @@ function designCode() {
 function fileBase() {
   const d = designTime, z = n => String(n).padStart(2, '0');
   const t = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
-  return `harmonograf-${paper().id}-${t}-${designCode()}`;
+  return `Urtica-OpenHarmonograf-${paper().id}-${t}-${designCode()}`;
 }
 
 function settingsText() {
   const P = paper();
   const lines = [
-    'Harmonograf – innstillinger',
-    `Versjon: Urtica OpenHarmonograf ${VERSJON}`,
+    'Urtica OpenHarmonograf – innstillinger',
+    `Versjon: ${VERSJON}`,
     `Lagret: ${new Date().toLocaleString('nb-NO')}`,
     `Filnavn: ${fileBase()}`,
     '',
@@ -1037,7 +1037,7 @@ function pdfBlob(txt) {
   for (const t of textPages) page(t, AW, AH);
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
   objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (Harmonograf p5.js) >>`);
+  const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (Urtica OpenHarmonograf) >>`);
   let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
   const offs = [];
   objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
