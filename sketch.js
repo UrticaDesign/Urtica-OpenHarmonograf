@@ -1,6 +1,10 @@
 // Harmonograf – én pendel, tynn svart strek på hvit bakgrunn.
 // Alle mål er i millimeter. Tegningen er én sammenhengende linje.
 
+// Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
+// ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
+const VERSJON = 'v1.0.0';
+
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
   { id: '200x200', name: '200 × 200', w: 200, h: 200 },
@@ -356,12 +360,20 @@ function setup() {
   if (startRandom) S = randomDesign();
   const c = createCanvas(10, 10);
   c.parent('stage');
+  showVersion();
   buildControls();
   getDownloads();
   noLoop();
   update();
   openLink(!startRandom);
   window.addEventListener('hashchange', () => openLink(true));
+}
+
+function showVersion() {
+  const v = document.createElement('span');
+  v.className = 'version';
+  v.textContent = VERSJON;
+  document.querySelector('.lead')?.append(' ', v);
 }
 
 function windowResized() { fit(); redraw(); }
@@ -757,6 +769,7 @@ function settingsText() {
   const P = paper();
   const lines = [
     'Harmonograf – innstillinger',
+    `Versjon: Urtica OpenHarmonograf ${VERSJON}`,
     `Lagret: ${new Date().toLocaleString('nb-NO')}`,
     `Filnavn: ${fileBase()}`,
     '',
@@ -819,6 +832,20 @@ async function saveFile(name, data, mime) {
       return 'fallback';
     }
     return 'saved';
+  }
+  // Fra Hjem-skjermen på iPhone og iPad er vanlige nedlastinger upålitelige.
+  // Der åpnes delingsmenyen, som har «Arkiver i Filer» og «Arkiver bilde».
+  if (navigator.standalone && navigator.canShare) {
+    const files = [new File([data], name, { type: mime })];
+    if (navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files });
+        return 'saved';
+      } catch (e) {
+        if (e.name === 'AbortError') throw { code: 'declined' };
+        if (e.name === 'NotAllowedError') throw { code: 'rate_limited' };
+      }
+    }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: mime }));

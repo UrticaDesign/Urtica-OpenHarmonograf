@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urtica OpenHarmonograf</title>
 <meta name="description" content="En harmonograf-generator som tegner én lang, tynn svart strek på hvitt papir ut fra en svingende pendel. Man justerer frekvens, fase, amplitude og demping med slidere og velger papirformat og margin. Tegningen lastes ned som SVG i millimeter eller PNG sammen med en tekstfil med innstillingene. Ser ut som et lyst arbeidsbord med papirarket til venstre og kontroller til høyre. Ligner Lissajous-figurer og spirografer, laget for penneplotter og broderi.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="ikoner/ikon-192.png">
+<link rel="apple-touch-icon" href="ikoner/ikon-180.png">
+<meta name="apple-mobile-web-app-title" content="Harmonograf">
+<link rel="stylesheet" href="lib/skrift.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,10 +18,22 @@
   <aside>
     <h1>Urtica OpenHarmonograf</h1>
     <p class="lead">Én pendel, én sammenhengende strek. Alle mål i millimeter.</p>
+    <details id="installer" hidden>
+      <summary>Legg appen på Hjem-skjermen</summary>
+      <ol>
+        <li>Åpne denne siden i Safari.</li>
+        <li>Trykk Del-knappen, firkanten med pil opp. Ser du den ikke, trykk på de tre prikkene først.</li>
+        <li>Rull ned og velg «Legg til på Hjem-skjermen».</li>
+        <li>Slå på «Åpne som nettapp» hvis du ser det valget, og trykk «Legg til».</li>
+      </ol>
+      <p>Åpne appen fra ikonet én gang mens du har nett. Etterpå virker den også uten nett.</p>
+    </details>
+    <button type="button" id="installer-knapp" hidden>Installer appen</button>
     <div id="controls"></div>
   </aside>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js"></script>
+<script src="lib/p5.min.js"></script>
 <script src="sketch.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
