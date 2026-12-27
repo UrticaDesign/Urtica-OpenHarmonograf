@@ -2,6 +2,10 @@
 
 Kort, norsk oversikt over hva som er nytt i hver versjon av Urtica OpenHarmonograf. Versjonsnummeret står under overskriften i appen.
 
+## v1.0.4 (desember 2026)
+
+- Knappen for innstillinger (.txt) står nå nederst blant knappene for lagring.
+
 ## v1.0.3 (desember 2026)
 
 - Kontrollruten i PDF-en står nå øverst på siden med innstillinger, så den ikke bruker et eget ark.
