@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urtica OpenHarmonograf</title>
+<meta name="description" content="En harmonograf-generator som tegner én lang, tynn svart strek på hvitt papir ut fra en svingende pendel. Man justerer frekvens, fase, amplitude og demping med slidere og velger papirformat og margin. Tegningen lastes ned som SVG i millimeter eller PNG sammen med en tekstfil med innstillingene. Ser ut som et lyst arbeidsbord med papirarket til venstre og kontroller til høyre. Ligner Lissajous-figurer og spirografer, laget for penneplotter og broderi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <main id="stage"><span id="info"></span></main>
+  <aside>
+    <h1>Urtica OpenHarmonograf</h1>
+    <p class="lead">Én pendel, én sammenhengende strek. Alle mål i millimeter.</p>
+    <div id="controls"></div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js"></script>
+<script src="sketch.js"></script>
+</body>
+</html>
