@@ -3,7 +3,7 @@
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
 // ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
-const VERSJON = 'v1.0.2';
+const VERSJON = 'v1.0.3';
 
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
@@ -716,7 +716,7 @@ function buildControls() {
       checkSquare = it.v;
       try { localStorage.setItem(CHECK_STORE, it.v ? 'på' : 'av'); } catch (e) {}
     }));
-  help(act, 'På: PDF-en får en egen side med en rute på 50 × 50 mm. Mål den med linjal for å sjekke at utskriften har riktig størrelse. Ruten kommer aldri med i selve tegningen, SVG-en eller PNG-en.');
+  help(act, 'På: siden med innstillinger i PDF-en får en rute på 50 × 50 mm. Skriv ut i 100 %, og mål den med linjal for å sjekke at utskriften har riktig størrelse. Ruten kommer aldri med i selve tegningen, SVG-en eller PNG-en.');
   const msg = document.createElement('p');
   msg.id = 'savemsg';
   msg.className = 'note';
@@ -931,9 +931,10 @@ async function downloadPng(btn, msg = document.getElementById('savemsg')) {
 }
 
 // ---------- PDF ----------
-// Side 1: designet som vektor i riktig mm-format. Side 2, om den er på:
-// kontrollrute på 50 × 50 mm. Til slutt (A4): innstillingene, med historie og kilder. Skrevet direkte som PDF uten
-// eksterne biblioteker, så den virker overalt der siden virker.
+// Side 1: designet som vektor i riktig mm-format. Deretter (A4): innstillingene,
+// med historie og kilder, og kontrollruten øverst til høyre om den er på.
+// Skrevet direkte som PDF uten eksterne biblioteker, så den virker overalt
+// der siden virker.
 function pdfOps(d) {
   const tok = d.match(/[MLCQ]|-?[\d.]+(?:e-?\d+)?/g) || [];
   const f = v => (Math.round(v * 1000) / 1000).toString();
@@ -972,12 +973,14 @@ function pdfStr(t) {
   return '(' + s + ')';
 }
 
-function wrapLines(text, n) {
+// De første `rows` linjene får bredden `narrow`, så det blir plass til noe ved siden av.
+function wrapLines(text, wide, rows = 0, narrow = wide) {
   const out = [];
+  let n;
   for (const raw of text.split('\n')) {
     let line = raw;
     if (!line) { out.push(''); continue; }
-    while (line.length > n) {
+    while (line.length > (n = out.length < rows ? narrow : wide)) {
       let cut = line.lastIndexOf(' ', n);
       if (cut < n * 0.5) cut = n;
       out.push(line.slice(0, cut));
@@ -988,25 +991,19 @@ function wrapLines(text, n) {
   return out;
 }
 
-// Kontrollside i samme format som tegningen, så skriveren skalerer begge
-// sidene likt om den tilpasser til arket.
-function checkPage(P) {
-  const k = 72 / 25.4, a = 50, fs = 9, lh = 11.5;
-  const x = (P.w - a) / 2, y = (P.h - a) / 2 + 12; // litt over midten, med teksten under
-  let s = `q\n${k.toFixed(6)} 0 0 ${k.toFixed(6)} 0 0 cm\n0 0 0 RG 0.2 w 0 J 0 j\n${x} ${y} ${a} ${a} re S\n`;
+// Kontrollrute på 50 × 50 mm med øvre høyre hjørne i (right, top), i punkter.
+// Gir tegnekoden og hvor langt ned teksten under ruten går.
+function checkBox(right, top, fs, lh) {
+  const k = 72 / 25.4, a = 50, left = right - a * k;
+  let s = `q\n${k.toFixed(6)} 0 0 ${k.toFixed(6)} ${left.toFixed(3)} ${(top - a * k).toFixed(3)} cm\n0 0 0 RG 0.2 w 0 J 0 j\n0 0 ${a} ${a} re S\n`;
   // Hakk for hver centimeter langs innsiden.
-  for (let i = 10; i < a; i += 10)
-    s += `${x + i} ${y} m ${x + i} ${y + 2} l S\n${x} ${y + i} m ${x + 2} ${y + i} l S\n`;
+  for (let i = 10; i < a; i += 10) s += `${i} 0 m ${i} 2 l S\n0 ${i} m 2 ${i} l S\n`;
   s += 'Q\n';
-  const max = Math.floor((P.w - 20) * k / (fs * 0.6));
-  const lines = ['Kontrollrute 50 × 50 mm', '',
-    ...wrapLines('Mål ruten med linjal. Er sidene 50 mm, har tegningen på side 1 riktig størrelse.', max),
-    ...wrapLines('Stemmer det ikke, skriv ut på nytt i 100 % eller «faktisk størrelse», uten tilpasning til arket.', max)];
-  lines.forEach((l, i) => {
-    const w = l.length * fs * 0.6;
-    s += `BT /F1 ${fs} Tf ${((P.w * k - w) / 2).toFixed(2)} ${((y - 8) * k - i * lh).toFixed(2)} Td ${pdfStr(l)} Tj ET\n`;
-  });
-  return s;
+  const lines = wrapLines('Kontrollrute 50 × 50 mm\nSkriv ut alle sidene i 100\u00a0% eller «faktisk størrelse». Mål sidene med linjal. De skal være 50\u00a0mm.',
+    Math.floor(a * k / (fs * 0.6)));
+  const y = top - a * k - fs - 4;
+  s += `BT\n/F1 ${fs} Tf\n${lh} TL\n${left.toFixed(2)} ${(y + lh).toFixed(2)} Td\n` + lines.map(l => pdfStr(l) + " '\n").join('') + 'ET\n';
+  return { ops: s, bottom: y - lines.length * lh };
 }
 
 function pdfBlob(txt) {
@@ -1018,7 +1015,11 @@ function pdfBlob(txt) {
     pdfOps(pathD(pts, S.nodes)) + '\nS\nQ\n';
   // Tekstsider i A4 med Courier 9 pt (fast bredde gir sikker linjebryting).
   const AW = 595.28, AH = 841.89, fs = 9, lh = 11.5, mx = 50, top = AH - 56;
-  const lines = wrapLines(txt, Math.floor((AW - 2 * mx) / (fs * 0.6)));
+  const chars = w => Math.floor(w / (fs * 0.6));
+  const box = checkSquare ? checkBox(AW - mx, top, fs, lh) : null;
+  const lines = box
+    ? wrapLines(txt, chars(AW - 2 * mx), Math.ceil((top - box.bottom) / lh), chars(AW - 2 * mx - 50 * k - 10))
+    : wrapLines(txt, chars(AW - 2 * mx));
   const per = Math.floor((top - 50) / lh);
   const textPages = [];
   for (let i = 0; i < lines.length; i += per) {
@@ -1035,8 +1036,7 @@ function pdfBlob(txt) {
     kids.push(add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${c} 0 R >>`));
   };
   page(draw, W, H);
-  if (checkSquare) page(checkPage(P), W, H);
-  for (const t of textPages) page(t, AW, AH);
+  textPages.forEach((t, i) => page(i === 0 && box ? box.ops + t : t, AW, AH));
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
   objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
   const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (Urtica OpenHarmonograf) >>`);

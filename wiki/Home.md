@@ -36,7 +36,7 @@ Når du lagrer en tegning derfra, åpnes delingsmenyen. Velg «Arkiver i Filer»
 - **PDF** er tegningen i riktig størrelse, med innstillingene på egne sider.
 - **Innstillinger (.txt)** kan limes inn i feltet «Innstillinger» senere, så får du samme design tilbake.
 
-Skriver du ut PDF-en, velger du **100 %** eller «faktisk størrelse». Mål kontrollruten på den egne siden med linjal. Den skal være **50 × 50 mm**. Ruten kan slås av under **Lagre**.
+Skriver du ut PDF-en, velger du **100 %** eller «faktisk størrelse». Kontrollruten står øverst på siden med innstillinger. Mål den med linjal: Den skal være **50 × 50 mm**. Ruten kan slås av under **Lagre**.
 
 Vil du vise designet til noen, trykker du **Del design** og sender lenken. Designet ligger i selve lenken og lagres ikke noe sted.
 
