@@ -2,6 +2,13 @@
 
 Kort, norsk oversikt over hva som er nytt i hver versjon av Urtica OpenHarmonograf. Versjonsnummeret står under overskriften i appen.
 
+## v1.0.1 (desember 2026)
+
+- Rettet: på iPhone og iPad kunne en nedlasting, for eksempel PDF-en med innstillinger, bli borte før Safari rakk å lagre den.
+- På mobil og nettbrett følger det med en knapp til delingsmenyen etter hver nedlasting, i tilfelle nettleseren ikke lagrer filen selv.
+- Der PDF ikke kan lastes ned, som i en delt forhåndsvisning, åpner en ny knapp samme tegning på nettsiden.
+- Appen heter Urtica OpenHarmonograf også på Hjem-skjermen, og filene du lagrer, begynner med `Urtica-OpenHarmonograf`.
+
 ## v1.0.0 (desember 2026)
 
 Første utgivelse.

@@ -52,4 +52,6 @@ textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #installer summary{min-height:44px;line-height:44px;font-weight:600;cursor:pointer}
 #installer ol{margin:0 0 8px;padding-left:20px}
 #installer p{margin:0 0 12px}
+button.share{display:block;margin-top:6px;min-height:44px}
+.golink{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:4px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;text-decoration:none}
 .version{white-space:nowrap;font-variant-numeric:tabular-nums}

@@ -1,9 +1,9 @@
-// Harmonograf – én pendel, tynn svart strek på hvit bakgrunn.
+// Urtica OpenHarmonograf – én pendel, tynn svart strek på hvit bakgrunn.
 // Alle mål er i millimeter. Tegningen er én sammenhengende linje.
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
 // ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
-const VERSJON = 'v1.0.0';
+const VERSJON = 'v1.0.1';
 
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
@@ -762,14 +762,14 @@ function designCode() {
 function fileBase() {
   const d = designTime, z = n => String(n).padStart(2, '0');
   const t = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
-  return `harmonograf-${paper().id}-${t}-${designCode()}`;
+  return `Urtica-OpenHarmonograf-${paper().id}-${t}-${designCode()}`;
 }
 
 function settingsText() {
   const P = paper();
   const lines = [
-    'Harmonograf – innstillinger',
-    `Versjon: Urtica OpenHarmonograf ${VERSJON}`,
+    'Urtica OpenHarmonograf – innstillinger',
+    `Versjon: ${VERSJON}`,
     `Lagret: ${new Date().toLocaleString('nb-NO')}`,
     `Filnavn: ${fileBase()}`,
     '',
@@ -835,16 +835,15 @@ async function saveFile(name, data, mime) {
   }
   // Fra Hjem-skjermen på iPhone og iPad er vanlige nedlastinger upålitelige.
   // Der åpnes delingsmenyen, som har «Arkiver i Filer» og «Arkiver bilde».
-  if (navigator.standalone && navigator.canShare) {
-    const files = [new File([data], name, { type: mime })];
-    if (navigator.canShare({ files })) {
-      try {
-        await navigator.share({ files });
-        return 'saved';
-      } catch (e) {
-        if (e.name === 'AbortError') throw { code: 'declined' };
-        if (e.name === 'NotAllowedError') throw { code: 'rate_limited' };
-      }
+  const files = [new File([data], name, { type: mime })];
+  const canShare = !!navigator.canShare && navigator.canShare({ files });
+  if (navigator.standalone && canShare) {
+    try {
+      await navigator.share({ files });
+      return 'saved';
+    } catch (e) {
+      if (e.name === 'AbortError') throw { code: 'declined' };
+      if (e.name === 'NotAllowedError') throw { code: 'rate_limited' };
     }
   }
   const a = document.createElement('a');
@@ -853,7 +852,24 @@ async function saveFile(name, data, mime) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  // Safari på iPhone og iPad spør først og henter filen etterpå. Fjernes
+  // adressen før det, blir det ingen fil, så den beholdes til neste lagring.
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = a.href;
+  return canShare && matchMedia('(pointer: coarse)').matches ? files : undefined;
+}
+let lastUrl = null;
+
+// Melding etter lagring. På mobil og nettbrett følger det med en knapp til
+// delingsmenyen, i tilfelle nettleseren ikke lagrer filen selv.
+function savedMessage(msg, name, r) {
+  if (!Array.isArray(r)) { msg.textContent = `Lagret ${name}`; return; }
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'share';
+  b.textContent = 'Lagre med delingsmenyen';
+  b.onclick = () => navigator.share({ files: r }).catch(() => {});
+  msg.replaceChildren(`Laster ned ${name}. Kommer det ingen fil?`, b);
 }
 
 async function download(btn, msg, kind = 'svg') {
@@ -865,7 +881,8 @@ async function download(btn, msg, kind = 'svg') {
     const r = kind === 'txt' ? await saveFile(base + '.txt', txt, 'text/plain')
       : kind === 'pdf' ? await saveFile(base + '.pdf', pdfBlob(txt), 'application/pdf')
       : await saveFile(base + '.svg', svgText(txt), 'image/svg+xml');
-    msg.textContent = r === 'fallback' ? 'Nedlasting er ikke tilgjengelig her, så filen vises i et eget vindu.' : `Lagret ${base}.${kind}`;
+    if (r === 'fallback') msg.textContent = 'Nedlasting er ikke tilgjengelig her, så filen vises i et eget vindu.';
+    else savedMessage(msg, `${base}.${kind}`, r);
   } catch (e) {
     msg.textContent = e && e.code === 'declined' ? 'Nedlastingen ble avbrutt.'
       : e && e.code === 'rate_limited' ? 'Vent litt og prøv igjen.'
@@ -900,7 +917,8 @@ async function downloadPng(btn, msg = document.getElementById('savemsg')) {
   msg.textContent = '';
   try {
     const r = await saveFile(name, await pngBlob(), 'image/png');
-    msg.textContent = r === 'fallback' ? 'Nedlasting er ikke tilgjengelig her, så bildet vises i et eget vindu.' : `Lagret ${name}`;
+    if (r === 'fallback') msg.textContent = 'Nedlasting er ikke tilgjengelig her, så bildet vises i et eget vindu.';
+    else savedMessage(msg, name, r);
   } catch (e) {
     msg.textContent = e && e.code === 'declined' ? 'Nedlastingen ble avbrutt.'
       : e && e.code === 'rate_limited' ? 'Vent litt og prøv igjen.'
@@ -1019,7 +1037,7 @@ function pdfBlob(txt) {
   for (const t of textPages) page(t, AW, AH);
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
   objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (Harmonograf p5.js) >>`);
+  const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (Urtica OpenHarmonograf) >>`);
   let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
   const offs = [];
   objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
@@ -1484,7 +1502,14 @@ function showFallback(name, data, mime) {
       fr.readAsDataURL(data);
       box.appendChild(img);
     } else if (mime === 'application/pdf') {
-      p.textContent = 'PDF kan ikke lastes ned i denne visningen. Bruk SVG- eller innstillingsknappen her, eller åpne harmonografen fra den vanlige nettsiden.';
+      p.textContent = 'PDF kan ikke lastes ned i denne visningen. Åpne tegningen på nettsiden, og trykk «Last ned PDF» der.';
+      const go = document.createElement('a');
+      go.className = 'golink';
+      go.href = designLink();
+      go.target = '_blank';
+      go.rel = 'noopener';
+      go.textContent = 'Åpne tegningen på nettsiden';
+      row.appendChild(go);
     } else {
       p.textContent = 'Nedlasting er ikke tilgjengelig i denne visningen. Kopier innholdet og lim det inn i en tom tekstfil med navnet over' + (mime.includes('svg') ? ' (slutter på .svg).' : '.');
       const ta = document.createElement('textarea');
