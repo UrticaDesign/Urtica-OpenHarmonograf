@@ -1017,20 +1017,20 @@ const RATIOS = {
   knute: [[3, 5], [5, 3], [4, 7], [5, 6], [6, 5], [5, 7], [7, 5], [3, 7], [2, 7], [5, 8], [7, 8], [4, 9]],
 };
 
-function randomCandidate() {
+function randomCandidate(fam = FAMILIES[Math.floor(Math.random() * FAMILIES.length)]) {
   const r = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const sign = () => pick([1, -1]);
   const snap = (v, step) => Math.round(Math.round(v / step) * step * 1e4) / 1e4;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const fam = pick(FAMILIES);
   let fx = 1, fy = 1, tx = 0, ty = 0, px = 90, py = 0, ax = 95, ay = 95, spin = 0, turns, end = r(0.05, 0.35);
 
   if (fam === 'klassisk' || fam === 'knute') {
     [fx, fy] = pick(RATIOS[fam]);
-    turns = r(35, 90) / Math.sqrt(Math.max(fx, fy));
+    turns = r(20, 60) / Math.sqrt(Math.max(fx, fy));
+    // Høye forhold vrir seg mindre, ellers ligger nabolinjene hulter til bulter.
     const twist = fam === 'knute' ? r(0.15, 0.6) : r(0.2, 1.2);
-    const dt = snap(twist / turns, 0.0005) * sign();
+    const dt = snap(twist * Math.min(1, 2 / Math.max(fx, fy)) / turns, 0.0005) * sign();
     if (Math.random() < 0.5) tx = dt; else ty = dt;
     px = Math.round(r(0, 360)); py = Math.round(r(0, 360));
     ax = Math.round(r(75, 100)); ay = Math.random() < 0.5 ? ax : Math.round(r(60, 100));
@@ -1041,7 +1041,7 @@ function randomCandidate() {
     px = 90; py = 0;
     ax = 100; ay = Math.round(r(8, 55));
     spin = snap(r(0.02, 0.25), 0.0005) * sign();
-    turns = r(30, 90);
+    turns = r(20, 70);
     if (Math.random() < 0.4) ty = snap(r(0.001, 0.01), 0.0005) * sign();
     end = r(0.15, 0.4);
     if (Math.random() < 0.25) { fy = fx + 1; ay = Math.round(r(30, 70)); spin = snap(r(0.002, 0.02), 0.0005) * sign(); }
@@ -1051,9 +1051,9 @@ function randomCandidate() {
     ax = 100; ay = Math.round(r(70, 100));
     spin = snap(r(0.003, 0.03), 0.0005) * sign();
     ty = snap(r(0.001, 0.012), 0.0005) * sign();
-    turns = r(40, 110);
+    turns = r(30, 90);
   }
-  turns = clamp(snap(turns, 5), 20, 400);
+  turns = clamp(snap(turns, 5), 10, 400);
   tx = clamp(tx, -0.05, 0.05); ty = clamp(ty, -0.05, 0.05);
   const d = clamp(snap(Math.log(1 / end) / turns, 0.0005), 0.0005, 0.08);
   const d2 = Math.random() < (fam === 'knute' ? 0.2 : 0.6) ? d : clamp(snap(d * r(0.6, 1.5), 0.0005), 0.0005, 0.08);
@@ -1067,19 +1067,41 @@ function randomCandidate() {
   };
 }
 
-// Prøver flere forslag og velger et der låsing av endene ikke kutter bort
-// mye av tegningen (lange, rene spiraler uten kryssinger blir forkastet).
+// Hvor tett streken ligger: arket deles i ruter, og målet er strekmengden i de
+// tetteste rutene (øvre kvartil). Uavhengig av format og margin.
+// Luftige design ligger på 3–6, svarte og grøtete på 8 og oppover.
+function inkDensity(p) {
+  const P = paper();
+  const c = Math.max(1, Math.min(P.w, P.h) / 2 - S.margin) / 15;
+  const cells = new Map();
+  for (let i = 1; i < p.length; i++) {
+    const k = Math.floor(p[i][0] / c) * 1000 + Math.floor(p[i][1] / c);
+    cells.set(k, (cells.get(k) || 0) + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) / c);
+  }
+  const v = [...cells.values()].sort((a, b) => a - b);
+  return v.length ? v[Math.floor(0.75 * (v.length - 1))] : 0;
+}
+
+// Velger figurtype først og prøver så flere forslag av den typen, så alle
+// typene kommer like ofte som før. Et forslag godtas når det er luftig og låsing av
+// endene ikke kutter bort mye av tegningen (lange, rene spiraler uten kryssinger).
+// Finnes ingen slike, brukes det beste.
 function randomDesign() {
   const keep = S;
+  const fam = FAMILIES[Math.floor(Math.random() * FAMILIES.length)];
+  const airy = 4.5 + Math.random() * 1.5;
   let best = null, bestScore = -1;
-  for (let i = 0; i < 12; i++) {
-    const c = randomCandidate();
+  for (let i = 0; i < 40; i++) {
+    const c = randomCandidate(fam);
     S = c;
     const raw = harmonograph();
+    const light = Math.min(1, airy / inkDensity(raw));
+    if (light <= bestScore) continue; // kan ikke bli bedre, slipper å lete etter kryssinger
     const r = trimEnds(raw);
-    const score = r.ok ? pathLength(r.pts) / pathLength(raw) : 0;
+    const kept = r.ok ? pathLength(r.pts) / pathLength(raw) : 0;
+    const score = light * Math.min(1, kept / 0.85);
     if (score > bestScore) { best = c; bestScore = score; }
-    if (score > 0.85) break;
+    if (score >= 1) break;
   }
   S = keep;
   delete best.family;
