@@ -48,4 +48,8 @@ textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .fbox p{font-size:14px;margin:0 0 12px}
 .fbox img{display:block;width:100%;height:auto;border:1px solid var(--line);margin-bottom:12px;background:#fff}
 .link{width:100%;font:inherit;font-size:16px;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink)}
+#installer{margin:12px 0;padding:0 12px;border:1px solid var(--line);border-radius:4px;font-size:14px}
+#installer summary{min-height:44px;line-height:44px;font-weight:600;cursor:pointer}
+#installer ol{margin:0 0 8px;padding-left:20px}
+#installer p{margin:0 0 12px}
 .version{white-space:nowrap;font-variant-numeric:tabular-nums}

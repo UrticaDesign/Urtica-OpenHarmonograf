@@ -7,6 +7,8 @@ Kort, norsk oversikt over hva som er nytt i hver versjon av Urtica OpenHarmonogr
 Første utgivelse.
 
 - Hele appen finnes nå som én fil, `Urtica-OpenHarmonograf.html`, som virker uten internett. p5.js og skriften ligger i filen.
+- På iPhone og iPad kan appen legges på Hjem-skjermen fra nettsiden. Den får eget ikon og virker uten nett. Filer lagres fra delingsmenyen.
+- Nettsiden henter ikke lenger p5.js og skriften fra andre nettsteder.
 - Versjonsnummeret står under overskriften i appen og i filen med innstillinger.
 - Tilfeldig harmonisk design gir luftige tegninger, og tilfeldig broderidesign holder avstand mellom linjene.
 - Nedlasting som SVG i millimeter, PNG (300 dpi), PDF og tekstfil med innstillingene.

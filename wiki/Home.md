@@ -12,7 +12,15 @@ Du kan bruke appen rett i nettleseren uten å laste ned noe.
 1. Trykk «Last ned appen». Du får én fil, `Urtica-OpenHarmonograf.html`.
 2. Åpne filen i nettleseren, for eksempel Firefox, Chrome, Edge eller Safari.
 
-På iPad og iPhone er det enklest å bruke «Åpne i nettleseren». En nedlastet fil kan der bli vist som en forhåndsvisning hvor appen ikke virker.
+**På iPhone og iPad** legger du appen på Hjem-skjermen i stedet. Da får den eget ikon og virker uten nett:
+
+1. Åpne [appen](https://urticadesign.github.io/Urtica-OpenHarmonograf/) i Safari.
+2. Trykk Del-knappen, firkanten med pil opp. Ser du den ikke, trykk på de tre prikkene først.
+3. Rull ned og velg «Legg til på Hjem-skjermen».
+4. Slå på «Åpne som nettapp» hvis du ser det valget, og trykk «Legg til».
+5. Åpne appen fra ikonet én gang mens du har nett.
+
+Når du lagrer en tegning derfra, åpnes delingsmenyen. Velg «Arkiver i Filer».
 
 ## 2. Lag et design
 
@@ -42,7 +50,7 @@ Sjekken er bare veiledende. Stoff, tråd, stingtype og maskin spiller også inn,
 
 ## 5. Vanlige spørsmål
 
-**Skjermen er tom.** Filen er trolig åpnet i en forhåndsvisning. Bruk «Åpne i nettleseren» øverst på siden.
+**Skjermen er tom.** Filen er trolig åpnet i en forhåndsvisning. Bruk «Åpne i nettleseren» øverst på siden, eller legg appen på Hjem-skjermen.
 
 **Har jeg nyeste versjon?** Versjonsnummeret står under overskriften i appen. Sammenlign med [endringslisten](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/blob/main/CHANGELOG.md). Appen sjekker ikke dette selv.
 

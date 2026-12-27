@@ -833,6 +833,20 @@ async function saveFile(name, data, mime) {
     }
     return 'saved';
   }
+  // Fra Hjem-skjermen på iPhone og iPad er vanlige nedlastinger upålitelige.
+  // Der åpnes delingsmenyen, som har «Arkiver i Filer» og «Arkiver bilde».
+  if (navigator.standalone && navigator.canShare) {
+    const files = [new File([data], name, { type: mime })];
+    if (navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files });
+        return 'saved';
+      } catch (e) {
+        if (e.name === 'AbortError') throw { code: 'declined' };
+        if (e.name === 'NotAllowedError') throw { code: 'rate_limited' };
+      }
+    }
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([data], { type: mime }));
   a.download = name;

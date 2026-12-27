@@ -43,11 +43,18 @@ def bygg():
         sys.exit('Lisensteksten kan ikke legges inn')
 
     html = les('index.html')
-    html = bytt(html, r'<link rel="preconnect"[^>]*>\n', '')
-    html = bytt(html, r'<link href="https://fonts\.googleapis\.com[^>]*>\n', '')
+    # Hjem-skjermen gjelder bare nettsiden, så ikoner, manifest og app.js tas ut.
+    html = bytt(html, r'<link rel="manifest"[^>]*>\n', '')
+    html = bytt(html, r'<link rel="icon"[^>]*>\n', '')
+    html = bytt(html, r'<link rel="apple-touch-icon"[^>]*>\n', '')
+    html = bytt(html, r'<meta name="apple-mobile-web-app-title"[^>]*>\n', '')
+    html = bytt(html, r'(?s) *<details id="installer".*?</details>\n', '')
+    html = bytt(html, r' *<button[^>]*id="installer-knapp".*?</button>\n', '')
+    html = bytt(html, r'<script src="app\.js"></script>\n', '')
+    html = bytt(html, r'<link rel="stylesheet" href="lib/skrift\.css">\n', '')
     html = bytt(html, r'<link rel="stylesheet" href="style\.css">',
                 '<style>\n' + font + '\n' + les('style.css') + '</style>')
-    html = bytt(html, r'<script src="https://cdnjs[^"]*/p5\.js/1\.11\.1/p5\.min\.js"></script>',
+    html = bytt(html, r'<script src="lib/p5\.min\.js"></script>',
                 '<script type="text/plain" id="lisenser">\n' + lisenser + '\n</script>\n'
                 + skript(les('lib/p5.min.js')))
     html = bytt(html, r'<script src="sketch\.js"></script>', skript(les('sketch.js')))

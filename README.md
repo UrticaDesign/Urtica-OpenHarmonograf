@@ -18,9 +18,10 @@ Kort veiledning står i [wikien](https://github.com/UrticaDesign/Urtica-OpenHarm
 
 ## Slik bruker du den
 
-- **I nettleseren:** Åpne lenken over. Det er enklest på iPhone og iPad.
+- **I nettleseren:** Åpne lenken over.
+- **På iPhone og iPad:** Åpne lenken i Safari, trykk Del-knappen og velg «Legg til på Hjem-skjermen». Appen får eget ikon og virker uten nett.
 - **Uten nett:** Last ned `Urtica-OpenHarmonograf.html` med lenken over, og åpne filen i en nettleser.
-- **I p5.js-editoren:** Lag en ny skisse på [editor.p5js.org](https://editor.p5js.org), og erstatt innholdet i `index.html`, `sketch.js` og `style.css` med filene herfra.
+- **I p5.js-editoren:** Lag en ny skisse på [editor.p5js.org](https://editor.p5js.org), og erstatt innholdet i `index.html`, `sketch.js` og `style.css` med filene herfra. Bytt `lib/p5.min.js` i `index.html` med `https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js`.
 
 Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en eller en delingslenke, i feltet «Innstillinger».
 
@@ -28,11 +29,12 @@ Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en ell
 
 | Fil | Innhold |
 | --- | --- |
-| `index.html` | Selve siden. Laster p5.js 1.11.1, `style.css` og `sketch.js` |
+| `index.html` | Selve siden. Laster p5.js 1.11.1 fra `lib/`, `style.css`, `sketch.js` og `app.js` |
 | `sketch.js` | Pendelen, designene, broderisjekken og nedlastingene |
 | `style.css` | Utseendet |
 | `bygg.py` | Lager `Urtica-OpenHarmonograf.html`, hele appen i én fil. Kjør `python3 bygg.py` |
-| `lib/` | p5.js og skriften Hanken Grotesk, som legges inn i den ene filen |
+| `lib/` | p5.js og skriften Hanken Grotesk |
+| `app.js`, `sw.js`, `manifest.webmanifest`, `ikoner/` | Gjør at nettsiden kan legges på Hjem-skjermen og virker uten nett |
 | `wiki/Home.md` | Forsiden i wikien. Kopieres dit automatisk |
 
 ## Ny versjon
