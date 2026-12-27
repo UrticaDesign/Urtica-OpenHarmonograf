@@ -9,13 +9,15 @@ En harmonograf-generator i nettleseren, laget med [p5.js](https://p5js.org). Den
 - Knapp for tilfeldig harmonisk design og for tilfeldig broderidesign
 - Valgfri node-avstand (stinglengde), nodetype og sjekk av avstand mellom linjer for broderi
 - Nedlasting som SVG i millimeter, PNG (300 dpi), PDF og tekstfil med innstillingene
+- «Del design»: en lenke som åpner samme tegning hos mottakeren. Designet, også din egen historie, ligger i selve lenken, og ingenting lagres på nett
+- Kontrollrute på 50 × 50 mm på en egen side i PDF-en, så du kan måle at utskriften har riktig størrelse. Den kan slås av
 
 ## Slik bruker du den
 
 - **På egen maskin:** Trykk «Code» og «Download ZIP», pakk ut og åpne `index.html` i en nettleser. Du trenger internett, fordi p5.js hentes fra nettet.
 - **I p5.js-editoren:** Lag en ny skisse på [editor.p5js.org](https://editor.p5js.org), og erstatt innholdet i `index.html`, `sketch.js` og `style.css` med filene herfra.
 
-Vil du gjenskape et design, limer du inn innholdet i tekstfilen, eller hele SVG-en, i feltet «Innstillinger».
+Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en eller en delingslenke, i feltet «Innstillinger».
 
 ## Filene
 
