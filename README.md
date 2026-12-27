@@ -2,6 +2,10 @@
 
 En harmonograf-generator i nettleseren, laget med [p5.js](https://p5js.org). Den tegner én sammenhengende, tynn svart strek på hvit bakgrunn ut fra én svingende pendel. Designene er beregnet på penneplotter og digitalt broderi.
 
+**[Åpne appen i nettleseren](https://urticadesign.github.io/Urtica-OpenHarmonograf/)** eller **[last ned appen](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/releases/latest/download/Urtica-OpenHarmonograf.html)** som én fil som virker uten internett.
+
+Kort veiledning står i [wikien](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/wiki), og nytt i hver versjon står i [CHANGELOG.md](CHANGELOG.md).
+
 ## Hva den kan
 
 - Slidere for frekvens, fase, amplitude, demping, papirrotasjon og lengde
@@ -14,7 +18,8 @@ En harmonograf-generator i nettleseren, laget med [p5.js](https://p5js.org). Den
 
 ## Slik bruker du den
 
-- **På egen maskin:** Trykk «Code» og «Download ZIP», pakk ut og åpne `index.html` i en nettleser. Du trenger internett, fordi p5.js hentes fra nettet.
+- **I nettleseren:** Åpne lenken over. Det er enklest på iPhone og iPad.
+- **Uten nett:** Last ned `Urtica-OpenHarmonograf.html` med lenken over, og åpne filen i en nettleser.
 - **I p5.js-editoren:** Lag en ny skisse på [editor.p5js.org](https://editor.p5js.org), og erstatt innholdet i `index.html`, `sketch.js` og `style.css` med filene herfra.
 
 Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en eller en delingslenke, i feltet «Innstillinger».
@@ -26,9 +31,17 @@ Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en ell
 | `index.html` | Selve siden. Laster p5.js 1.11.1, `style.css` og `sketch.js` |
 | `sketch.js` | Pendelen, designene, broderisjekken og nedlastingene |
 | `style.css` | Utseendet |
+| `bygg.py` | Lager `Urtica-OpenHarmonograf.html`, hele appen i én fil. Kjør `python3 bygg.py` |
+| `lib/` | p5.js og skriften Hanken Grotesk, som legges inn i den ene filen |
+| `wiki/Home.md` | Forsiden i wikien. Kopieres dit automatisk |
+
+## Ny versjon
+
+Endre `VERSJON` i `sketch.js` og legg til et avsnitt i `CHANGELOG.md`. Når endringen er på `main`, legges utgivelsen ut automatisk.
 
 ## Lisens
 
 - **Kildekode:** GNU General Public License v3.0 – se [LICENSE](LICENSE).
 - **Tegninger:** Alle design du lager med verktøyet, er frie til privat og kommersiell bruk.
-- **p5.js** hentes fra cdnjs og har sin egen lisens (LGPL-2.1).
+- **p5.js** har lisensen LGPL-2.1, se [lib/p5-LICENSE.txt](lib/p5-LICENSE.txt).
+- **Hanken Grotesk** har lisensen SIL OFL 1.1, se [lib/hanken-grotesk-LICENSE.txt](lib/hanken-grotesk-LICENSE.txt).

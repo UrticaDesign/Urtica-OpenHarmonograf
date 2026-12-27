@@ -1,0 +1,82 @@
+# Bygger appen som én fil og legger ut en ny utgivelse når VERSJON i sketch.js
+# er ny på main, og lagrer wiki/Home.md som forsiden i wikien.
+# Teksten til utgivelsen hentes fra CHANGELOG.md.
+name: Utgivelse og wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - sketch.js
+      - style.css
+      - bygg.py
+      - 'lib/**'
+      - 'wiki/**'
+      - .github/workflows/utgivelse.yml
+  # Når den første siden i wikien lagres på GitHub, fylles den med wiki/Home.md.
+  gollum:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: utgivelse
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  utgivelse:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Hent prosjektet
+        run: |
+          git clone --quiet "https://github.com/$GH_REPO.git" prosjekt
+          git -C prosjekt checkout --quiet "$GITHUB_SHA"
+
+      - name: Legg ut utgivelsen
+        working-directory: prosjekt
+        run: |
+          versjon=$(grep -o "^const VERSJON = 'v[0-9.]*'" sketch.js | cut -d "'" -f 2)
+          [[ "$versjon" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Fant ikke versjonsnummeret i sketch.js"; exit 1; }
+          fil=Urtica-OpenHarmonograf.html
+          python3 bygg.py "$RUNNER_TEMP/$fil"
+          if gh release view "$versjon" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/filer" 2> /dev/null; then
+            # Utgivelsen finnes. Teksten røres ikke, bare en manglende fil legges til.
+            grep -qx "$fil" "$RUNNER_TEMP/filer" || gh release upload "$versjon" "$RUNNER_TEMP/$fil"
+            echo "$versjon er alt lagt ut."
+            exit 0
+          fi
+          tekst="$RUNNER_TEMP/tekst.md"
+          printf 'Last ned **%s** under, og åpne filen i nettleseren. Appen virker uten internett. Du kan også [åpne den på nett](https://urticadesign.github.io/Urtica-OpenHarmonograf/), og det er enklest på iPhone og iPad.\n' "$fil" > "$tekst"
+          awk -v start="## $versjon " 'index($0 " ", start) == 1 { paa = 1; next } /^## / { paa = 0 } paa' CHANGELOG.md >> "$tekst"
+          gh release create "$versjon" "$RUNNER_TEMP/$fil" --target "$GITHUB_SHA" \
+            --title "Urtica OpenHarmonograf $versjon" --notes-file "$tekst" --latest
+
+      - name: Lagre forsiden i wikien
+        run: |
+          if ! git clone --quiet "https://x-access-token:$GH_TOKEN@github.com/$GH_REPO.wiki.git" wiki; then
+            echo "::warning::Wikien er ikke opprettet ennå. Lagre en første side på https://github.com/$GH_REPO/wiki/_new, så fylles den automatisk."
+            exit 0
+          fi
+          cd wiki
+          cmp -s ../prosjekt/wiki/Home.md Home.md && { echo "Wikien er alt oppdatert."; exit 0; }
+          # Er siden sist endret for hånd, blir den ikke overskrevet. Unntaket er
+          # den aller første siden, som bare lagres for å opprette wikien.
+          navn=$(git log -1 --format=%an -- Home.md)
+          if [ -f Home.md ] && [ "$navn" != "github-actions[bot]" ] && [ "$(git rev-list --count HEAD)" -gt 1 ]; then
+            echo "::warning::Forsiden i wikien er endret for hånd og ble ikke overskrevet. Legg endringen inn i wiki/Home.md."
+            exit 0
+          fi
+          cp ../prosjekt/wiki/Home.md Home.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Home.md
+          git commit --quiet -m 'Oppdatert fra wiki/Home.md'
+          git push --quiet
