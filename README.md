@@ -14,7 +14,7 @@ Kort veiledning står i [wikien](https://github.com/UrticaDesign/Urtica-OpenHarm
 - Valgfri node-avstand (stinglengde), nodetype og sjekk av avstand mellom linjer for broderi
 - Nedlasting som SVG i millimeter, PNG (300 dpi), PDF og tekstfil med innstillingene
 - «Del design»: en lenke som åpner samme tegning hos mottakeren. Designet, også din egen historie, ligger i selve lenken, og ingenting lagres på nett
-- Kontrollrute på 50 × 50 mm på en egen side i PDF-en, så du kan måle at utskriften har riktig størrelse. Den kan slås av
+- Kontrollrute på 50 × 50 mm på siden med innstillinger i PDF-en, så du kan måle at utskriften har riktig størrelse. Den kan slås av
 
 ## Slik bruker du den
 
