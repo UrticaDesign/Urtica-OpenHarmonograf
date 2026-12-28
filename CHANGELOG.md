@@ -1,6 +1,11 @@
 # Endringsliste
 
-Kort, norsk oversikt over hva som er nytt i hver versjon av Urtica OpenHarmonograf. Versjonsnummeret står under overskriften i appen.
+Kort, norsk oversikt over hva som er nytt i hver versjon av UrticaOpenHarmonograph. Versjonsnummeret står under overskriften i appen.
+
+## v1.1.0 (desember 2026)
+
+- Appen har fått nytt navn: UrticaOpenHarmonograph. Navnet gjelder også på Hjem-skjermen, i filene du lagrer og på GitHub.
+- Nettsiden har ny adresse: https://urticadesign.github.io/UrticaOpenHarmonograph/. Delingslenker til den gamle adressen virker ikke lenger, og appen må legges på Hjem-skjermen på nytt.
 
 ## v1.0.4 (desember 2026)
 

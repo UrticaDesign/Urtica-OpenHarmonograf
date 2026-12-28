@@ -1,10 +1,10 @@
-# Urtica OpenHarmonograf
+# UrticaOpenHarmonograph
 
 En harmonograf-generator i nettleseren, laget med [p5.js](https://p5js.org). Den tegner én sammenhengende, tynn svart strek på hvit bakgrunn ut fra én svingende pendel. Designene er beregnet på penneplotter og digitalt broderi.
 
-**[Åpne appen i nettleseren](https://urticadesign.github.io/Urtica-OpenHarmonograf/)** eller **[last ned appen](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/releases/latest/download/Urtica-OpenHarmonograf.html)** som én fil som virker uten internett.
+**[Åpne appen i nettleseren](https://urticadesign.github.io/UrticaOpenHarmonograph/)** eller **[last ned appen](https://github.com/UrticaDesign/UrticaOpenHarmonograph/releases/latest/download/UrticaOpenHarmonograph.html)** som én fil som virker uten internett.
 
-Kort veiledning står i [wikien](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/wiki), og nytt i hver versjon står i [CHANGELOG.md](CHANGELOG.md).
+Kort veiledning står i [wikien](https://github.com/UrticaDesign/UrticaOpenHarmonograph/wiki), og nytt i hver versjon står i [CHANGELOG.md](CHANGELOG.md).
 
 ## Hva den kan
 
@@ -20,7 +20,7 @@ Kort veiledning står i [wikien](https://github.com/UrticaDesign/Urtica-OpenHarm
 
 - **I nettleseren:** Åpne lenken over.
 - **På iPhone og iPad:** Åpne lenken i Safari, trykk Del-knappen og velg «Legg til på Hjem-skjermen». Appen får eget ikon og virker uten nett.
-- **Uten nett:** Last ned `Urtica-OpenHarmonograf.html` med lenken over, og åpne filen i en nettleser.
+- **Uten nett:** Last ned `UrticaOpenHarmonograph.html` med lenken over, og åpne filen i en nettleser.
 - **I p5.js-editoren:** Lag en ny skisse på [editor.p5js.org](https://editor.p5js.org), og erstatt innholdet i `index.html`, `sketch.js` og `style.css` med filene herfra. Bytt `lib/p5.min.js` i `index.html` med `https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.1/p5.min.js`.
 
 Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en eller en delingslenke, i feltet «Innstillinger».
@@ -32,7 +32,7 @@ Vil du gjenskape et design, limer du inn innholdet i tekstfilen, hele SVG-en ell
 | `index.html` | Selve siden. Laster p5.js 1.11.1 fra `lib/`, `style.css`, `sketch.js` og `app.js` |
 | `sketch.js` | Pendelen, designene, broderisjekken og nedlastingene |
 | `style.css` | Utseendet |
-| `bygg.py` | Lager `Urtica-OpenHarmonograf.html`, hele appen i én fil. Kjør `python3 bygg.py` |
+| `bygg.py` | Lager `UrticaOpenHarmonograph.html`, hele appen i én fil. Kjør `python3 bygg.py` |
 | `lib/` | p5.js og skriften Hanken Grotesk |
 | `app.js`, `sw.js`, `manifest.webmanifest`, `ikoner/` | Gjør at nettsiden kan legges på Hjem-skjermen og virker uten nett |
 | `wiki/Home.md` | Forsiden i wikien. Kopieres dit automatisk |

@@ -1,9 +1,9 @@
-// Urtica OpenHarmonograf – én pendel, tynn svart strek på hvit bakgrunn.
+// UrticaOpenHarmonograph – én pendel, tynn svart strek på hvit bakgrunn.
 // Alle mål er i millimeter. Tegningen er én sammenhengende linje.
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
 // ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
-const VERSJON = 'v1.0.4';
+const VERSJON = 'v1.1.0';
 
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
@@ -97,7 +97,7 @@ function loadState() {
 // Hele designet ligger i lenken, etter #, så nettleseren sender det aldri til
 // serveren. Verdiene står i fast rekkefølge: nye innstillinger legges til på
 // slutten, og ingen flyttes eller fjernes, ellers slutter gamle lenker å virke.
-const SHARE_URL = 'https://urticadesign.github.io/Urtica-OpenHarmonograf/';
+const SHARE_URL = 'https://urticadesign.github.io/UrticaOpenHarmonograph/';
 const LINK_KEYS = ['format', 'landscape', 'showMargin', 'lockEnds', 'reverse', 'stitch', 'stitchOn', 'nodes', 'margin', 'stroke',
   'fx', 'tx', 'px', 'ax', 'dx', 'fy', 'ty', 'py', 'ay', 'dy', 'spin', 'rot0', 'story', 'grow', 'gap', 'checkOn', 'turns', 'res'];
 
@@ -762,13 +762,13 @@ function designCode() {
 function fileBase() {
   const d = designTime, z = n => String(n).padStart(2, '0');
   const t = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`;
-  return `Urtica-OpenHarmonograf-${paper().id}-${t}-${designCode()}`;
+  return `UrticaOpenHarmonograph-${paper().id}-${t}-${designCode()}`;
 }
 
 function settingsText() {
   const P = paper();
   const lines = [
-    'Urtica OpenHarmonograf – innstillinger',
+    'UrticaOpenHarmonograph – innstillinger',
     `Versjon: ${VERSJON}`,
     `Lagret: ${new Date().toLocaleString('nb-NO')}`,
     `Filnavn: ${fileBase()}`,
@@ -1039,7 +1039,7 @@ function pdfBlob(txt) {
   textPages.forEach((t, i) => page(i === 0 && box ? box.ops + t : t, AW, AH));
   objs[catalog - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
   objs[pages - 1] = `<< /Type /Pages /Kids [${kids.map(n => n + ' 0 R').join(' ')}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (Urtica OpenHarmonograf) >>`);
+  const info = add(`<< /Title ${pdfStr(fileBase())} /Creator (UrticaOpenHarmonograph) >>`);
   let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
   const offs = [];
   objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
