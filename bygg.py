@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lager Urtica-OpenHarmonograf.html: hele appen i én fil som virker uten nett.
+"""Lager UrticaOpenHarmonograph.html: hele appen i én fil som virker uten nett.
 
 Bruk: python3 bygg.py [utfil]
 p5.js og skriften hentes fra lib/, så ingenting lastes ned underveis.
@@ -62,6 +62,6 @@ def bygg():
 
 
 if __name__ == '__main__':
-    ut = Path(sys.argv[1] if len(sys.argv) > 1 else 'Urtica-OpenHarmonograf.html')
+    ut = Path(sys.argv[1] if len(sys.argv) > 1 else 'UrticaOpenHarmonograph.html')
     ut.write_text(bygg(), encoding='utf-8')
     print(f'{ut} ({ut.stat().st_size / 1e6:.1f} MB)')

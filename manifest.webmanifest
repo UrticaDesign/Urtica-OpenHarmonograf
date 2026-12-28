@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Urtica OpenHarmonograf",
-  "short_name": "Urtica OpenHarmonograf",
+  "name": "UrticaOpenHarmonograph",
+  "short_name": "UrticaOpenHarmonograph",
   "description": "Lag harmonograf-tegninger til penneplotter og digitalt broderi.",
   "lang": "no",
   "start_url": "./",

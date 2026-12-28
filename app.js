@@ -1,5 +1,5 @@
 // Bare for nettsiden: gjør den til en app som kan ligge på Hjem-skjermen og
-// åpnes uten nett. Følger ikke med i Urtica-OpenHarmonograf.html.
+// åpnes uten nett. Følger ikke med i UrticaOpenHarmonograph.html.
 (() => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 

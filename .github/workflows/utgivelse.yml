@@ -45,7 +45,7 @@ jobs:
         run: |
           versjon=$(grep -o "^const VERSJON = 'v[0-9.]*'" sketch.js | cut -d "'" -f 2)
           [[ "$versjon" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Fant ikke versjonsnummeret i sketch.js"; exit 1; }
-          fil=Urtica-OpenHarmonograf.html
+          fil=UrticaOpenHarmonograph.html
           python3 bygg.py "$RUNNER_TEMP/$fil"
           if gh release view "$versjon" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/filer" 2> /dev/null; then
             # Utgivelsen finnes. Teksten røres ikke, bare en manglende fil legges til.
@@ -54,10 +54,10 @@ jobs:
             exit 0
           fi
           tekst="$RUNNER_TEMP/tekst.md"
-          printf 'Last ned **%s** under, og åpne filen i nettleseren. Appen virker uten internett. Du kan også [åpne den på nett](https://urticadesign.github.io/Urtica-OpenHarmonograf/), og det er enklest på iPhone og iPad.\n' "$fil" > "$tekst"
+          printf 'Last ned **%s** under, og åpne filen i nettleseren. Appen virker uten internett. Du kan også [åpne den på nett](https://urticadesign.github.io/UrticaOpenHarmonograph/), og det er enklest på iPhone og iPad.\n' "$fil" > "$tekst"
           awk -v start="## $versjon " 'index($0 " ", start) == 1 { paa = 1; next } /^## / { paa = 0 } paa' CHANGELOG.md >> "$tekst"
           gh release create "$versjon" "$RUNNER_TEMP/$fil" --target "$GITHUB_SHA" \
-            --title "Urtica OpenHarmonograf $versjon" --notes-file "$tekst" --latest
+            --title "UrticaOpenHarmonograph $versjon" --notes-file "$tekst" --latest
 
       - name: Lagre forsiden i wikien
         run: |

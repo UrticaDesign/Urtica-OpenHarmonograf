@@ -1,20 +1,20 @@
-# Urtica OpenHarmonograf
+# UrticaOpenHarmonograph
 
 Lag harmonograf-tegninger til penneplotter og digitalt broderi. Appen er gratis, trenger ingen konto og virker uten nett.
 
-<a href="https://github.com/UrticaDesign/Urtica-OpenHarmonograf/releases/latest/download/Urtica-OpenHarmonograf.html"><img src="https://img.shields.io/badge/Last_ned_appen-111111?style=for-the-badge" alt="Last ned appen" height="48"></a>
-<a href="https://urticadesign.github.io/Urtica-OpenHarmonograf/"><img src="https://img.shields.io/badge/%C3%85pne_i_nettleseren-2563a8?style=for-the-badge" alt="Åpne i nettleseren" height="48"></a>
+<a href="https://github.com/UrticaDesign/UrticaOpenHarmonograph/releases/latest/download/UrticaOpenHarmonograph.html"><img src="https://img.shields.io/badge/Last_ned_appen-111111?style=for-the-badge" alt="Last ned appen" height="48"></a>
+<a href="https://urticadesign.github.io/UrticaOpenHarmonograph/"><img src="https://img.shields.io/badge/%C3%85pne_i_nettleseren-2563a8?style=for-the-badge" alt="Åpne i nettleseren" height="48"></a>
 
 Du kan bruke appen rett i nettleseren uten å laste ned noe.
 
 ## 1. Last ned og åpne
 
-1. Trykk «Last ned appen». Du får én fil, `Urtica-OpenHarmonograf.html`.
+1. Trykk «Last ned appen». Du får én fil, `UrticaOpenHarmonograph.html`.
 2. Åpne filen i nettleseren, for eksempel Firefox, Chrome, Edge eller Safari.
 
 **På iPhone og iPad** legger du appen på Hjem-skjermen i stedet. Da får den eget ikon og virker uten nett:
 
-1. Åpne [appen](https://urticadesign.github.io/Urtica-OpenHarmonograf/) i Safari.
+1. Åpne [appen](https://urticadesign.github.io/UrticaOpenHarmonograph/) i Safari.
 2. Trykk Del-knappen, firkanten med pil opp. Ser du den ikke, trykk på de tre prikkene først.
 3. Rull ned og velg «Legg til på Hjem-skjermen».
 4. Slå på «Åpne som nettapp» hvis du ser det valget, og trykk «Legg til».
@@ -52,11 +52,11 @@ Sjekken er bare veiledende. Stoff, tråd, stingtype og maskin spiller også inn,
 
 **Skjermen er tom.** Filen er trolig åpnet i en forhåndsvisning. Bruk «Åpne i nettleseren» øverst på siden, eller legg appen på Hjem-skjermen.
 
-**Har jeg nyeste versjon?** Versjonsnummeret står under overskriften i appen. Sammenlign med [endringslisten](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/blob/main/CHANGELOG.md). Appen sjekker ikke dette selv.
+**Har jeg nyeste versjon?** Versjonsnummeret står under overskriften i appen. Sammenlign med [endringslisten](https://github.com/UrticaDesign/UrticaOpenHarmonograph/blob/main/CHANGELOG.md). Appen sjekker ikke dette selv.
 
 **Kan jeg selge det jeg lager?** Ja. Tegningene er frie å bruke, også til salg.
 
-**Jeg fant en feil.** [Meld fra på GitHub](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/issues).
+**Jeg fant en feil.** [Meld fra på GitHub](https://github.com/UrticaDesign/UrticaOpenHarmonograph/issues).
 
 ## 6. Historien bak harmonografen
 
@@ -64,4 +64,4 @@ En harmonograf er et apparat som tegner med pendler. De begynte å dukke opp på
 
 ---
 
-Laget av Urtica Design. Kildekoden er åpen under [GNU GPL v3.0](https://github.com/UrticaDesign/Urtica-OpenHarmonograf/blob/main/LICENSE).
+Laget av Urtica Design. Kildekoden er åpen under [GNU GPL v3.0](https://github.com/UrticaDesign/UrticaOpenHarmonograph/blob/main/LICENSE).
