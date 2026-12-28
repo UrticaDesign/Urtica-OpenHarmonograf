@@ -1,6 +1,6 @@
 # UrticaOpenHarmonograph
 
-En harmonograf-generator i nettleseren, laget med [p5.js](https://p5js.org). Den tegner én sammenhengende, tynn svart strek på hvit bakgrunn ut fra én svingende pendel. Designene er beregnet på penneplotter og digitalt broderi.
+En harmonograf-generator i nettleseren, laget med [p5.js](https://p5js.org). Den tegner én sammenhengende, tynn svart strek på hvit bakgrunn ut fra en svingende pendel. Designene er beregnet på penneplotter og digitalt broderi.
 
 **[Åpne appen i nettleseren](https://urticadesign.github.io/UrticaOpenHarmonograph/)** eller **[last ned appen](https://github.com/UrticaDesign/UrticaOpenHarmonograph/releases/latest/download/UrticaOpenHarmonograph.html)** som én fil som virker uten internett.
 
@@ -9,8 +9,9 @@ Kort veiledning står i [wikien](https://github.com/UrticaDesign/UrticaOpenHarmo
 ## Hva den kan
 
 - Slidere for frekvens, fase, amplitude, demping, papirrotasjon og lengde
+- Ekstra pendel, bølgende utslag, skrå svingning, skiftende frekvens og gjentakelse rundt sentrum. Alle er av fra start
 - Lerret: 140 × 140 mm, 200 × 200 mm, 200 × 260 mm, A5, A4 og A3, med justerbar margin
-- Knapp for tilfeldig harmonisk design og for tilfeldig broderidesign
+- Knapper for tilfeldige harmoniske design og broderidesign, med og uten de nye formene
 - Valgfri node-avstand (stinglengde), nodetype og sjekk av avstand mellom linjer for broderi
 - Nedlasting som SVG i millimeter, PNG (300 dpi), PDF og tekstfil med innstillingene
 - «Del design»: en lenke som åpner samme tegning hos mottakeren. Designet, også din egen historie, ligger i selve lenken, og ingenting lagres på nett
