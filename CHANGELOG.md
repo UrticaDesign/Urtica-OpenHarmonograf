@@ -2,6 +2,12 @@
 
 Kort, norsk oversikt over hva som er nytt i hver versjon av UrticaOpenHarmonograph. Versjonsnummeret står under overskriften i appen.
 
+## v1.2.0 (desember 2026)
+
+- Fem nye innstillinger gir andre design: ekstra pendel, bølgende utslag, skrå svingning, skiftende frekvens og gjentakelse rundt sentrum. Alle er av fra start, så designene og delingslenkene du har, blir som før.
+- «Tilfeldig med nye former» og «Broderi med nye former» lager tilfeldige design med de nye innstillingene.
+- «Lengde» kan nå settes ned til 3 runder og justeres én runde om gangen.
+
 ## v1.1.0 (desember 2026)
 
 - Appen har fått nytt navn: UrticaOpenHarmonograph. Navnet gjelder også på Hjem-skjermen, i filene du lagrer og på GitHub.

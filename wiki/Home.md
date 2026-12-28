@@ -28,6 +28,12 @@ Når du lagrer en tegning derfra, åpnes delingsmenyen. Velg «Arkiver i Filer»
 2. Velg papirformat og margin under **Ark**: 140 × 140, 200 × 200 eller 200 × 260 mm, A5, A4 eller A3.
 3. Juster med sliderne. **Lengde** styrer hvor mange runder pendelen tegner. Færre runder gir en luftigere tegning.
 4. Under **Pendel** endrer du frekvens, fase, amplitude og demping, og under **Rotasjon** får du arket til å snurre.
+5. Prøv **Tilfeldig med nye former**, eller still dem inn selv. Du kan bruke flere samtidig:
+   - **Ekstra pendel** gir løkker og blomster.
+   - **Bølgende utslag** gir kronblad eller ringer.
+   - **Skrå svingning** gjør figuren skjev.
+   - **Skiftende frekvens** får figuren til å gli over i nye former.
+   - **Gjentakelse** tegner designet opptil 12 ganger rundt midten, som en mandala. Sett ned **Lengde** om det blir tett.
 
 ## 3. Lagre
 
@@ -42,7 +48,7 @@ Vil du vise designet til noen, trykker du **Del design** og sender lenken. Desig
 
 ## 4. Broderi
 
-1. Trykk **Tilfeldig broderidesign**. Da holder linjer som går nesten parallelt, minst den avstanden du har valgt.
+1. Trykk **Tilfeldig broderidesign**. Da holder linjer som går nesten parallelt, minst den avstanden du har valgt. **Broderi med nye former** gjør det samme med de nye innstillingene.
 2. Slå på **Broderisjekk**. Grønn strek har god avstand, gul er nær grensen, og oransje og rød er for tett.
 3. Slå på **Jevn node-avstand** hvis du vil styre avstanden mellom punktene i streken.
 

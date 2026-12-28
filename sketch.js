@@ -1,9 +1,9 @@
-// UrticaOpenHarmonograph – én pendel, tynn svart strek på hvit bakgrunn.
+// UrticaOpenHarmonograph – harmonograf med tynn svart strek på hvit bakgrunn.
 // Alle mål er i millimeter. Tegningen er én sammenhengende linje.
 
 // Vises under overskriften og i innstillingsfila. Nytt nummer på main gir en
 // ny utgivelse på GitHub (.github/workflows/utgivelse.yml).
-const VERSJON = 'v1.1.0';
+const VERSJON = 'v1.2.0';
 
 const FORMATS = [
   { id: '140x140', name: '140 × 140', w: 140, h: 140 },
@@ -16,13 +16,15 @@ const FORMATS = [
 
 // Startdesign: 1:1-forhold med litt finjustering, så sirkelen sakte vrir seg
 // til en rombe mens den dempes inn mot midten.
+// De nye formene fra v1.2.0. Her er alle av, og da blir tegningen nøyaktig som før.
+const FORMS_OFF = { a2: 0, f2: 5, t2: 0, p2: 0, rev2: false, wa: 0, wf: 5, skew: 90, df: 0, sym: 1 };
 const DEFAULTS = {
   format: '200x200', landscape: false, showMargin: true, lockEnds: true, reverse: false, stitch: 2.5, stitchOn: false, nodes: 'kantet',
   margin: 15, stroke: 0.3,
   fx: 1, tx: 0, px: 90, ax: 95, dx: 0.012,
   fy: 1, ty: 0.008, py: 0, ay: 95, dy: 0.012,
   spin: 0, rot0: 0, story: '', grow: 20, gap: 1, checkOn: false,
-  turns: 120, res: 200,
+  turns: 120, res: 200, ...FORMS_OFF,
 };
 
 // Nodetyper i stien. Alle tre starter og slutter i nøyaktig samme punkt,
@@ -49,7 +51,16 @@ const SLIDERS = [
   { g: 'Pendel, loddrett (Y)', k: 'ay', l: 'Amplitude', min: 10, max: 100, step: 1, u: '%', d: 0, h: 'Hvor høyt pendelen svinger, i prosent av plassen innenfor margen.' },
   { g: 'Pendel, loddrett (Y)', k: 'dy', l: 'Demping', min: 0, max: 0.08, step: 0.0005, d: 4, h: 'Hvor fort opp-og-ned-svingningen dør ut.' },
   { g: 'Rotasjon', k: 'spin', l: 'Papiret snurrer', min: -0.25, max: 0.25, step: 0.0005, u: 'omdr. per runde', d: 4, h: 'Arket dreier under pennen mens den tegner. Gir rosetter og virvler.' },
-  { g: 'Tegning', k: 'turns', l: 'Lengde', min: 10, max: 600, step: 5, u: 'runder', d: 0, h: 'Hvor lenge pendelen tegner. Flere runder gir flere linjer.' },
+  { g: 'Ekstra pendel', k: 'a2', l: 'Utslag', min: 0, max: 100, step: 1, u: '%', d: 0, h: 'En ny pendel som går i sirkel, lagt oppå den første. Gir løkker, bølger og blomsterformer. 0 = av.' },
+  { g: 'Ekstra pendel', k: 'f2', l: 'Frekvens', min: 1, max: 12, step: 1, d: 0, h: 'Hvor mange sirkler den ekstra pendelen går per runde. Høyere gir flere løkker.' },
+  { g: 'Ekstra pendel', k: 't2', l: 'Finjustering', min: -0.05, max: 0.05, step: 0.0005, d: 4, h: 'Små avvik fra frekvensen får løkkene til å flytte seg litt for hver runde.' },
+  { g: 'Ekstra pendel', k: 'p2', l: 'Fase', min: 0, max: 360, step: 1, u: '°', d: 0, h: 'Hvor i sirkelen den ekstra pendelen starter.' },
+  { g: 'Bølgende utslag', k: 'wa', l: 'Dybde', min: 0, max: 90, step: 1, u: '%', d: 0, h: 'Hvor mye tegningen krymper mellom hver bølgetopp. 0 = av.' },
+  { g: 'Bølgende utslag', k: 'wf', l: 'Bølger per runde', min: 0.02, max: 12, step: 0.01, d: 2, h: 'Hele tall gir kronblad. Litt over eller under et helt tall får bladene til å vri seg. Godt under 1 gir ringer.' },
+  { g: 'Skrå og skiftende', k: 'skew', l: 'Vinkel mellom retningene', min: 30, max: 150, step: 1, u: '°', d: 0, h: 'Skrå svingning: 90° er vanlig. Mindre eller større vinkel gir skjeve former.' },
+  { g: 'Skrå og skiftende', k: 'df', l: 'Skiftende frekvens', min: -5, max: 5, step: 0.05, u: 'svingninger', d: 2, h: 'Hvor mange svingninger den loddrette pendelen vinner eller taper underveis. Figuren glir sakte over i nye former, og fortere mot slutten. 0 = av.' },
+  { g: 'Gjentakelse', k: 'sym', l: 'Antall rundt sentrum', min: 1, max: 12, step: 1, d: 0, h: 'Tegner designet flere ganger rundt midten, som en mandala, i én sammenhengende strek. Starten og slutten går da alltid inn til midten. 1 = av. Sett ned «Lengde» om det blir tett.' },
+  { g: 'Tegning', k: 'turns', l: 'Lengde', min: 3, max: 600, step: 1, u: 'runder', d: 0, h: 'Hvor lenge pendelen tegner. Flere runder gir flere linjer.' },
   { g: 'Tegning', k: 'res', l: 'Oppløsning', min: 20, max: 400, step: 10, u: 'punkt/runde', d: 0, h: 'Hvor mange punkter streken består av per runde. Høyere gir jevnere kurver.' },
   { g: 'Tegning', k: 'grow', l: 'Ender i sentrum', min: 0, max: 50, step: 1, u: '%', d: 0, h: 'Hvor stor del av lengden streken bruker på å vokse ut fra midten og trekke seg inn igjen. 0 = av, starten ligger da ytterst.' },
   { g: 'Tegning', k: 'rot0', l: 'Roter designet', min: 0, max: 360, step: 1, u: '°', d: 0, h: 'Dreier hele designet. Det krympes om nødvendig for å holde margen.' },
@@ -99,7 +110,8 @@ function loadState() {
 // slutten, og ingen flyttes eller fjernes, ellers slutter gamle lenker å virke.
 const SHARE_URL = 'https://urticadesign.github.io/UrticaOpenHarmonograph/';
 const LINK_KEYS = ['format', 'landscape', 'showMargin', 'lockEnds', 'reverse', 'stitch', 'stitchOn', 'nodes', 'margin', 'stroke',
-  'fx', 'tx', 'px', 'ax', 'dx', 'fy', 'ty', 'py', 'ay', 'dy', 'spin', 'rot0', 'story', 'grow', 'gap', 'checkOn', 'turns', 'res'];
+  'fx', 'tx', 'px', 'ax', 'dx', 'fy', 'ty', 'py', 'ay', 'dy', 'spin', 'rot0', 'story', 'grow', 'gap', 'checkOn', 'turns', 'res',
+  'a2', 'f2', 't2', 'p2', 'rev2', 'wa', 'wf', 'skew', 'df', 'sym'];
 
 // På en egen nettside peker lenken dit. I Claude, p5-editoren, en innebygd
 // ramme eller en fil på maskinen kan ikke andre åpne adressen, så da brukes SHARE_URL.
@@ -239,7 +251,15 @@ function paper() {
   return { ...f, w: land ? f.h : f.w, h: land ? f.w : f.h, square };
 }
 
-// Én pendel med en vannrett og en loddrett svingning.
+// Punkter per runde. Mange gjentakelser av en lang tegning får færre, så det
+// samlede antallet aldri blir høyere enn uten gjentakelse (600 × 400).
+function roundPoints() {
+  return S.sym > 1 ? Math.min(S.res, 240000 / (S.turns * S.sym)) : S.res;
+}
+
+// En pendel med en vannrett og en loddrett svingning, og eventuelt de nye
+// formene: ekstra pendel, bølgende utslag, skrå retninger, skiftende frekvens
+// og gjentakelse rundt sentrum.
 // t måles i runder; demping er per runde.
 function harmonograph() {
   const P = paper();
@@ -253,8 +273,11 @@ function harmonograph() {
   const wy = (S.fy + S.ty) * Math.PI * 2;
   const phx = S.px * Math.PI / 180, phy = S.py * Math.PI / 180;
   const a0 = S.rot0 * Math.PI / 180, ws = S.spin * Math.PI * 2;
-  const n = Math.round(S.turns * S.res);
-  const kg = S.grow > 0 ? 3 / (S.grow / 100 * S.turns) : 0;
+  const res = roundPoints();
+  const n = Math.round(S.turns * res);
+  // Gjentakelsene henger sammen i midten, så der må begge ender gå helt inn.
+  const grow = S.sym > 1 ? Math.max(S.grow, 12) : S.grow;
+  const kg = grow > 0 ? 3 / (grow / 100 * S.turns) : 0;
   const env = t => (1 - Math.exp(-kg * t)) * (1 - Math.exp(-kg * (S.turns - t)));
   // Skaler opp så toppen av inn- og utfasingen fortsatt fyller amplituden.
   let gmax = 1;
@@ -264,21 +287,41 @@ function harmonograph() {
     for (let i = 0; i <= 2000; i++) { const t = S.turns * i / 2000; gmax = Math.max(gmax, env(t) * Math.exp(-dmin * t)); }
     gmax = gmax || 1;
   }
+  const r2 = R * S.a2 / 100, w2 = (S.f2 + S.t2) * Math.PI * 2, ph2 = S.p2 * Math.PI / 180, d2 = (S.dx + S.dy) / 2;
+  const kx = Math.cos(S.skew * Math.PI / 180), ky = Math.sin(S.skew * Math.PI / 180);
   const loc = new Array(n + 1);
   let k = 0;
   const hw = P.w / 2 - S.margin, hh = P.h / 2 - S.margin;
   for (let i = 0; i <= n; i++) {
-    const t = i / S.res;
+    const t = i / res;
     // Inn- og utfasing: svingningen vokser ut fra sentrum i starten og
     // trekkes helt inn mot sentrum til slutt, så begge ender havner i midten.
-    const g = kg ? env(t) / gmax : 1;
-    const u = g * rx * Math.sin(wx * t + phx) * Math.exp(-S.dx * t);
-    const v = g * ry * Math.sin(wy * t + phy) * Math.exp(-S.dy * t);
+    let g = kg ? env(t) / gmax : 1;
+    if (S.wa) g *= 1 - S.wa / 100 * (0.5 - 0.5 * Math.cos(S.wf * Math.PI * 2 * t));
+    // Frekvensen endres jevnt, så fasen vokser med kvadratet av tiden.
+    const shift = S.df ? S.df * Math.PI * 2 * (t / S.turns) ** 2 : 0;
+    let u = g * rx * Math.sin(wx * t + phx) * Math.exp(-S.dx * t);
+    let v = g * ry * Math.sin(wy * t + phy + shift) * Math.exp(-S.dy * t);
+    if (S.skew !== 90) { u += v * kx; v *= ky; }
+    if (S.a2) {
+      const e = g * r2 * Math.exp(-d2 * t), b = w2 * t + ph2;
+      u += e * Math.cos(b);
+      v += e * Math.sin(b) * (S.rev2 ? -1 : 1);
+    }
     // Papiret dreier under pennen (vinkel øker med tiden), pluss fast vinkel.
     const a = a0 + ws * t, c = Math.cos(a), s = Math.sin(a);
     const x = u * c - v * s, y = u * s + v * c;
     loc[i] = [x, y];
     k = Math.max(k, Math.abs(x) / hw, Math.abs(y) / hh);
+  }
+  for (let j = 1; j < S.sym; j++) {
+    const a = j / S.sym * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    // Første punkt hoppes over, for det er det samme som det siste i forrige.
+    for (let i = 1; i <= n; i++) {
+      const x = loc[i][0] * c - loc[i][1] * s, y = loc[i][0] * s + loc[i][1] * c;
+      loc.push([x, y]);
+      k = Math.max(k, Math.abs(x) / hw, Math.abs(y) / hh);
+    }
   }
   // Krymp ved behov så rotert figur alltid holder seg innenfor margen.
   const f = k > 1 ? 1 / k : 1;
@@ -296,7 +339,7 @@ function segHit(a, b, c, d) {
   return (t > 1e-9 && t < 1 - 1e-9 && u >= 0 && u <= 1) ? t : -1;
 }
 
-function trimEnds(p, win = S.res) {
+function trimEnds(p, win = roundPoints()) {
   const n = p.length - 1;
   if (n < 4) return { pts: p, ok: false };
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -531,29 +574,34 @@ function buildControls() {
     refresh();
   };
   mk('Tilfeldig harmonisk design', 'main', () => apply(randomDesign()));
+  mk('Tilfeldig med nye former', '', () => apply(randomDesign(NEW_FAMILIES)));
   const back = mk('Forrige', '', () => { if (past.length) { S = past.pop(); refresh(); } });
   des.appendChild(drow);
-  help(des, 'Tilfeldig: lager et nytt, harmonisk design. Forrige: går tilbake til designet før.');
+  help(des, 'Tilfeldig: lager et nytt, harmonisk design. Nye former: bruker også ekstra pendel, bølger, skrå svingning, skiftende frekvens eller gjentakelse. Forrige: går tilbake til designet før.');
 
   const bro = sec('Broderi');
   const brow = document.createElement('div');
   brow.className = 'seg';
-  const bb = document.createElement('button');
-  bb.type = 'button';
-  bb.className = 'main';
-  bb.textContent = 'Tilfeldig broderidesign';
-  bb.onclick = () => {
-    bb.disabled = true;
-    const st = document.getElementById('gapstatus');
-    st.textContent = 'Leter etter et design med nok avstand mellom linjene …';
-    setTimeout(() => {
-      const d = embroideryDesign();
-      bb.disabled = false;
-      if (d) apply(d);
-      else st.textContent = 'Fant ikke et design som holder avstanden. Prøv igjen, eller senk minste avstand.';
-    }, 30);
+  const addBro = (text, cls, forms) => {
+    const bb = document.createElement('button');
+    bb.type = 'button';
+    if (cls) bb.className = cls;
+    bb.textContent = text;
+    bb.onclick = () => {
+      bb.disabled = true;
+      const st = document.getElementById('gapstatus');
+      st.textContent = 'Leter etter et design med nok avstand mellom linjene …';
+      setTimeout(() => {
+        const d = embroideryDesign(forms);
+        bb.disabled = false;
+        if (d) apply(d);
+        else st.textContent = 'Fant ikke et design som holder avstanden. Prøv igjen, eller senk minste avstand.';
+      }, 30);
+    };
+    brow.appendChild(bb);
   };
-  brow.appendChild(bb);
+  addBro('Tilfeldig broderidesign', 'main', false);
+  addBro('Broderi med nye former', '', true);
   bro.appendChild(brow);
   help(bro, 'Lager et tilfeldig design der linjer som går nesten parallelt alltid har minst valgt avstand mellom seg. Krysninger er greit.');
   groups.push(buttonGroup(bro, [{ name: 'Broderisjekk av', v: false }, { name: 'Broderisjekk på', v: true }],
@@ -685,6 +733,11 @@ function buildControls() {
     // Minste avstand står rett under broderisjekk-knappen, over resultatet.
     if (def.g === 'Broderi') document.getElementById('gapstatus').before(wrap);
     else current.appendChild(wrap);
+    if (def.k === 'p2') {
+      groups.push(buttonGroup(current, [{ name: 'Samme vei', v: false }, { name: 'Motsatt vei', v: true }],
+        it => S.rev2 === it.v, it => S.rev2 = it.v));
+      help(current, 'Hvilken vei den ekstra pendelen går rundt.');
+    }
     if (def.k === 'grow') {
       groups.push(buttonGroup(current, [{ name: 'Lås endene til en kryssende linje' }],
         () => S.lockEnds, () => S.lockEnds = !S.lockEnds));
@@ -737,7 +790,7 @@ function buildControls() {
   act.appendChild(own);
 
   // Rekkefølge etter arbeidsflyt.
-  for (const t of ['Design', 'Tegning', 'Ark', 'Pendel, vannrett (X)', 'Pendel, loddrett (Y)', 'Rotasjon', 'Penn', 'Broderi', 'Innstillinger', 'Lagre'])
+  for (const t of ['Design', 'Tegning', 'Ark', 'Pendel, vannrett (X)', 'Pendel, loddrett (Y)', 'Rotasjon', 'Ekstra pendel', 'Bølgende utslag', 'Skrå og skiftende', 'Gjentakelse', 'Penn', 'Broderi', 'Innstillinger', 'Lagre'])
     if (secs[t]) root.appendChild(secs[t]);
   root.prepend(top);
 
@@ -783,9 +836,13 @@ function settingsText() {
     `Ender låst til kryssende linje: ${S.lockEnds ? (endsOk ? 'ja' : 'ja, men ingen kryssing funnet') : 'nei'}`,
   ];
   let g = '';
+  // Former som er av, tas ikke med, så lista ikke blir lengre enn nødvendig.
+  const off = { 'Ekstra pendel': !S.a2, 'Bølgende utslag': !S.wa, 'Skrå og skiftende': S.skew === 90 && !S.df, Gjentakelse: S.sym === 1 };
   for (const d of SLIDERS) {
+    if (off[d.g]) continue;
     if (d.g !== g) { g = d.g; if (g !== 'Ark') lines.push('', g); }
     lines.push(`${d.l}: ${fmt(S[d.k], d.d)}${d.u ? ' ' + d.u : ''}`);
+    if (d.k === 'p2') lines.push(`Retning: ${S.rev2 ? 'motsatt vei' : 'samme vei'}`);
   }
   lines.push('', `Strek: ${fmt(pathLength(pts) / 1000, 2)} m, ${fmt(pts.length, 0)} punkter`,
   );
@@ -1105,7 +1162,7 @@ function randomCandidate(fam = FAMILIES[Math.floor(Math.random() * FAMILIES.leng
   const d = clamp(snap(Math.log(1 / end) / turns, 0.0005), 0.0005, 0.08);
   const d2 = Math.random() < (fam === 'knute' ? 0.2 : 0.6) ? d : clamp(snap(d * r(0.6, 1.5), 0.0005), 0.0005, 0.08);
   return {
-    ...S,
+    ...S, ...FORMS_OFF,
     fx, fy, tx, ty, px: (px + 360) % 360, py: (py + 360) % 360, ax, ay, dx: d, dy: d2,
     spin, rot0: Math.random() < 0.5 ? 0 : Math.round(r(0, 180)),
     story: '', grow: Math.round(r(12, 30)),
@@ -1114,10 +1171,59 @@ function randomCandidate(fam = FAMILIES[Math.floor(Math.random() * FAMILIES.leng
   };
 }
 
+// Tilfeldige design med de nye formene. Hver type bygger på én av dem:
+//  blomst  – ekstra pendel oppå en sirkel eller ellipse
+//  mandala – et kort design gjentatt rundt sentrum
+//  bølge   – utslag som bølger, enten som kronblad eller som ringer
+//  skrå    – Lissajous-forhold med skrå retninger
+//  skift   – frekvens som endrer seg underveis
+const NEW_FAMILIES = ['blomst', 'mandala', 'bølge', 'skrå', 'skift'];
+function newCandidate(fam) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const int = (a, b) => Math.floor(r(a, b + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const sign = () => pick([1, -1]);
+  const snap = (v, step) => Math.round(Math.round(v / step) * step * 1e4) / 1e4;
+  const c = { ...S, ...FORMS_OFF, fx: 1, fy: 1, tx: 0, ty: 0, px: 90, py: 0, ax: 100, ay: 100, spin: 0,
+    rot0: int(0, 180), story: '', grow: int(12, 30), res: 300, family: fam };
+  let end = r(0.1, 0.4);
+  if (fam === 'blomst') {
+    c.f2 = int(2, 8); c.a2 = int(25, 75); c.p2 = int(0, 360); c.rev2 = Math.random() < 0.6;
+    c.ay = Math.random() < 0.6 ? 100 : int(50, 90);
+    c.turns = int(8, 30);
+    if (Math.random() < 0.7) c.t2 = snap(r(0.003, 0.03), 0.0005) * sign();
+    else c.spin = snap(r(0.002, 0.02), 0.0005) * sign();
+  } else if (fam === 'mandala') {
+    c.sym = pick([3, 4, 5, 6, 8]);
+    [c.fx, c.fy] = pick([[1, 1], [1, 1], [1, 2], [2, 1], [2, 3], [3, 2]]);
+    c.px = int(0, 360); c.py = int(0, 360); c.ay = int(30, 100);
+    c.turns = int(3, 9); c.grow = int(25, 50);
+    c.spin = snap(r(0.005, 0.06), 0.0005) * sign();
+    if (Math.random() < 0.35) { c.a2 = int(20, 50); c.f2 = int(2, 5); c.rev2 = Math.random() < 0.5; }
+    end = r(0.3, 0.7);
+  } else if (fam === 'bølge') {
+    c.wa = int(30, 75); c.turns = int(12, 35);
+    if (Math.random() < 0.6) c.wf = int(3, 9) + (Math.random() < 0.6 ? snap(r(0.01, 0.06), 0.01) * sign() : 0);
+    else { c.wf = snap(r(0.05, 0.25), 0.01); c.ay = int(60, 95); }
+    c.spin = snap(r(0.002, 0.03), 0.0005) * sign();
+  } else {
+    [c.fx, c.fy] = pick(fam === 'skrå' ? [[1, 1], [1, 2], [2, 1], [2, 3], [3, 2], [3, 4]] : [[1, 1], [1, 2], [2, 1], [2, 3], [3, 2]]);
+    c.px = int(0, 360); c.py = int(0, 360); c.ay = int(75, 100);
+    c.turns = int(12, 40);
+    if (fam === 'skrå') { c.skew = 90 + int(20, 50) * sign(); c.ty = snap(r(0.2, 1) / c.turns, 0.0005) * sign(); }
+    else { c.df = snap(r(0.3, 2), 0.05) * sign(); if (Math.random() < 0.3) c.skew = 90 + int(15, 40) * sign(); }
+  }
+  c.ty = Math.min(0.05, Math.max(-0.05, c.ty));
+  c.wf = Math.round(c.wf * 100) / 100;
+  c.dx = c.dy = Math.min(0.08, Math.max(0.0005, snap(Math.log(1 / end) / c.turns, 0.0005)));
+  return c;
+}
+
 // Hvor tett streken ligger: arket deles i ruter, og målet er strekmengden i de
 // tetteste rutene (øvre kvartil). Uavhengig av format og margin.
 // Luftige design ligger på 3–6, svarte og grøtete på 8 og oppover.
-function inkDensity(p) {
+// Med en høyere andel (part) fanges også små, svarte flekker opp.
+function inkDensity(p, part = 0.75) {
   const P = paper();
   const c = Math.max(1, Math.min(P.w, P.h) / 2 - S.margin) / 15;
   const cells = new Map();
@@ -1126,23 +1232,25 @@ function inkDensity(p) {
     cells.set(k, (cells.get(k) || 0) + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) / c);
   }
   const v = [...cells.values()].sort((a, b) => a - b);
-  return v.length ? v[Math.floor(0.75 * (v.length - 1))] : 0;
+  return v.length ? v[Math.floor(part * (v.length - 1))] : 0;
 }
 
 // Velger figurtype først og prøver så flere forslag av den typen, så alle
 // typene kommer like ofte som før. Et forslag godtas når det er luftig og låsing av
 // endene ikke kutter bort mye av tegningen (lange, rene spiraler uten kryssinger).
 // Finnes ingen slike, brukes det beste.
-function randomDesign() {
+function randomDesign(families = FAMILIES) {
   const keep = S;
-  const fam = FAMILIES[Math.floor(Math.random() * FAMILIES.length)];
+  const fam = families[Math.floor(Math.random() * families.length)];
   const airy = 4.5 + Math.random() * 1.5;
   let best = null, bestScore = -1;
   for (let i = 0; i < 40; i++) {
-    const c = randomCandidate(fam);
+    const c = families === NEW_FAMILIES ? newCandidate(fam) : randomCandidate(fam);
     S = c;
     const raw = harmonograph();
-    const light = Math.min(1, airy / inkDensity(raw));
+    let light = Math.min(1, airy / inkDensity(raw));
+    // De nye formene kan samle mange linjer på ett sted selv om resten er luftig.
+    if (families === NEW_FAMILIES) light = Math.min(light, 1.6 * airy / inkDensity(raw, 0.96));
     if (light <= bestScore) continue; // kan ikke bli bedre, slipper å lete etter kryssinger
     const r = trimEnds(raw);
     const kept = r.ok ? pathLength(r.pts) / pathLength(raw) : 0;
@@ -1195,7 +1303,16 @@ function storyText(withSources = true) {
   const parts = [], keys = [];
   const it = INTERVALS[a + ':' + b];
   if (it) { parts.push(it.t); keys.push(...(it.k || [])); }
-  if (Math.abs(S.spin) >= 0.02 && Math.min(S.ax, S.ay) <= 60) {
+  const forms = [];
+  if (S.a2) forms.push('En ekstra pendel går i sirkel oppå den første og lager løkker og bølger i streken.');
+  if (S.wa) forms.push('Utslaget bølger, så tegningen vokser og krymper underveis.');
+  if (S.skew !== 90) forms.push(`De to svingningene går i ${S.skew}° vinkel i stedet for rett vinkel, og det gjør figuren skjev.`);
+  if (S.df) forms.push('Den loddrette frekvensen endrer seg litt underveis, så figuren glir over i nye former.');
+  if (S.sym > 1) forms.push(`Den samme streken er tegnet ${S.sym} ganger rundt sentrum og henger sammen i midten.`);
+  if (forms.length) {
+    // Tekstene under gjelder den rene figuren, så her beskrives bare formene.
+    parts.push(...forms);
+  } else if (Math.abs(S.spin) >= 0.02 && Math.min(S.ax, S.ay) <= 60) {
     parts.push('Rosett: når arket snurrer under en flat ellipse, oppstår blader. Mønsteret ligner guilloché, de fine linjemønstrene som lages med en rosettmaskin («rose engine») og brukes på sedler og ur.');
     keys.push('gui');
   } else if (S.spin !== 0) {
@@ -1437,7 +1554,7 @@ function embroideryCandidate() {
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const sign = () => pick([1, -1]);
   const snap = (v, step) => Math.round(Math.round(v / step) * step * 1e4) / 1e4;
-  const c = { ...S, stitchOn: true, tx: 0, ty: 0, px: 90, py: 0, ax: 100, rot0: Math.round(r(0, 180)), story: '', res: 200,
+  const c = { ...S, ...FORMS_OFF, stitchOn: true, tx: 0, ty: 0, px: 90, py: 0, ax: 100, rot0: Math.round(r(0, 180)), story: '', res: 200,
     grow: 0 }; // ingen inn-/utfasing: den gir kroker når arket snurrer fort
   if (Math.random() < 0.7) {
     c.fx = c.fy = pick([1, 1, 1, 2, 3]);
@@ -1456,12 +1573,42 @@ function embroideryCandidate() {
   return c;
 }
 
-function embroideryDesign() {
+// Broderidesign med de nye formene: få runder, og arket snurrer fort nok til
+// at linjene holder avstand. Skiftende frekvens er ikke med, den gir ujevne figurer.
+function newEmbroideryCandidate(fam) {
+  const r = (a, b) => a + Math.random() * (b - a);
+  const int = (a, b) => Math.floor(r(a, b + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const spin = lo => Math.round(r(lo, 0.3) * 2000) / 2000 * pick([1, -1]);
+  const damp = (lo, hi) => Math.round(r(lo, hi) * 2000) / 2000;
+  const c = { ...S, ...FORMS_OFF, stitchOn: true, fx: 1, fy: 1, tx: 0, ty: 0, px: 90, py: 0, ax: 100,
+    rot0: int(0, 180), story: '', res: 200, grow: 0, turns: int(3, 8) };
+  if (fam === 'blomst') {
+    c.ay = 100; c.a2 = int(25, 70); c.f2 = int(2, 6); c.rev2 = Math.random() < 0.7;
+    c.turns = int(3, 6); c.spin = spin(0.02); c.dx = damp(0.02, 0.08);
+  } else if (fam === 'mandala') {
+    c.sym = int(3, 8); c.ay = int(20, 70); c.grow = int(30, 50);
+    c.turns = int(3, 4); c.spin = spin(0.02); c.dx = damp(0, 0.08);
+  } else if (fam === 'bølge') {
+    c.ay = int(30, 100); c.wa = int(15, 60); c.wf = int(2, 6); c.spin = spin(0.02); c.dx = damp(0.02, 0.08);
+  } else {
+    [c.fx, c.fy] = pick([[1, 1], [1, 2], [2, 1], [2, 3]]);
+    c.px = int(0, 360); c.py = int(0, 360); c.ay = int(50, 100);
+    c.skew = 90 + int(15, 45) * pick([1, -1]); c.spin = spin(0.08); c.dx = damp(0.01, 0.05);
+  }
+  c.dy = c.dx;
+  return c;
+}
+
+function embroideryDesign(forms = false) {
   const keep = S;
+  const fams = ['blomst', 'mandala', 'bølge', 'skrå'];
+  const fam = fams[Math.floor(Math.random() * fams.length)];
   const t0 = Date.now();
   try {
     for (let i = 0; i < 80 && Date.now() - t0 < 5000; i++) {
-      const c = embroideryCandidate();
+      // Passer ingen av den valgte typen, prøves de andre også.
+      const c = forms ? newEmbroideryCandidate(i < 50 ? fam : fams[i % fams.length]) : embroideryCandidate();
       S = c;
       const f = finalPath();
       if (S.lockEnds && !f.ok) continue;
